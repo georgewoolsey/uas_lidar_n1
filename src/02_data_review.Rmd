@@ -1426,7 +1426,7 @@ let's compare the resulting point clouds from the different flights looking at t
 
 we're going to try to use `ggplot2` instead of using `lidR::plot(..., color = "RGB")` in hopes that we have more control over the plot layout and such
 
-```{r,eval=T,purl=FALSE, results=F, message=F, warning=F}
+```{r,eval=T,purl=FALSE, results=F, fig.show='hide', message=F, warning=F}
 # since we're using ggplot, we need a projection to get that 3D view so that we're not just looking straight across the horizon
 project_3d_to_2d_temp <- function(las_data, azimuth_deg = 45, elevation_deg = 30) {
   # convert degrees to radians
@@ -1576,7 +1576,7 @@ plt_temp <-
   ggplot2::theme_light()+
   ggplot2::theme(
     legend.position = "none"
-    , strip.text = ggplot2::element_text(size = 9.6, color = "black", face = "bold")
+    , strip.text = ggplot2::element_text(size = 9.5, color = "black", face = "bold")
     
     , axis.text = ggplot2::element_blank()
     , axis.title = ggplot2::element_blank()
@@ -1587,7 +1587,7 @@ plt_temp <-
 # ggplot2::ggsave("../data/point_cloud_comp.jpg", plot = plt_temp, height = 11.5, width = 8)
 ```
 
-we did a lot of data reading, munging, and plotting. let's check out those point clouds for the `r scales::comma(nrow(extrees_temp),accuracy=1)` trees in the example. The heights of those example trees are: `scales::comma(sort(extrees_temp$tree_height_m),accuracy=0.1,suffix=" m") %>% paste0(collapse = ", ") %>% stringr::str_replace(", (?!.*, )", " and ")`
+we did a lot of data reading, munging, and plotting. let's check out those point clouds for the `r scales::comma(nrow(extrees_temp),accuracy=1)` trees in the example. The heights of those example trees are: `r scales::comma(sort(extrees_temp$tree_height_m),accuracy=0.1,suffix=" m") %>% paste0(collapse = ", ") %>% stringr::str_replace(", (?!.*, )", " and ")`
 
 ```{r,eval=T,purl=FALSE, fig.height=11.5, fig.width=8}
 plt_temp

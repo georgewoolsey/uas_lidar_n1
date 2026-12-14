@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en-US" xml:lang="en-US">
+<head>
+
+  <meta charset="utf-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+  <title>3 Testing and Processing All Data Sets | influence of UAS-lidar flight parameters on tree detection at N1 study site</title>
+  <meta name="description" content="3 Testing and Processing All Data Sets | influence of UAS-lidar flight parameters on tree detection at N1 study site" />
+  <meta name="generator" content="bookdown 0.47 and GitBook 2.6.7" />
+
+  <meta property="og:title" content="3 Testing and Processing All Data Sets | influence of UAS-lidar flight parameters on tree detection at N1 study site" />
+  <meta property="og:type" content="book" />
+  
+  
+  
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="3 Testing and Processing All Data Sets | influence of UAS-lidar flight parameters on tree detection at N1 study site" />
+  
+  
+  
+
+<meta name="author" content="George Woolsey" />
+
+
+
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  
+  
+<link rel="prev" href="primer.html"/>
+<link rel="next" href="review-of-all-data-sets.html"/>
+<script src="libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fuse.js@6.4.6/dist/fuse.min.js"></script>
+<link href="libs/gitbook-2.6.7/css/style.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-table.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-bookdown.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-highlight.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-search.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-fontsettings.css" rel="stylesheet" />
+<link href="libs/gitbook-2.6.7/css/plugin-clipboard.css" rel="stylesheet" />
+
+
+
+
+
+
+
+
+<link href="libs/anchor-sections-1.1.0/anchor-sections.css" rel="stylesheet" />
+<link href="libs/anchor-sections-1.1.0/anchor-sections-hash.css" rel="stylesheet" />
+<script src="libs/anchor-sections-1.1.0/anchor-sections.js"></script>
+<link href="libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<link href="libs/leaflet-1.3.1/leaflet.css" rel="stylesheet" />
+<script src="libs/leaflet-1.3.1/leaflet.js"></script>
+<link href="libs/leafletfix-1.0.0/leafletfix.css" rel="stylesheet" />
+<script src="libs/proj4-2.6.2/proj4.min.js"></script>
+<script src="libs/Proj4Leaflet-1.0.1/proj4leaflet.js"></script>
+<link href="libs/rstudio_leaflet-1.3.1/rstudio_leaflet.css" rel="stylesheet" />
+<script src="libs/leaflet-binding-2.2.3/leaflet.js"></script>
+<script src="libs/leaflet-providers-3.0.0/leaflet-providers.js"></script>
+<script src="libs/leaflet-providers-plugin-2.2.3/leaflet-providers-plugin.js"></script>
+<script src="libs/clipboard-0.0.1/setClipboardText.js"></script>
+<link href="libs/mapviewCSS-0.0.1/mapview-popup.css" rel="stylesheet" />
+<link href="libs/mapviewCSS-0.0.1/mapview.css" rel="stylesheet" />
+<script src="libs/kePrint-0.0.1/kePrint.js"></script>
+<link href="libs/lightable-0.0.1/lightable.css" rel="stylesheet" />
+<link href="libs/bsTable-3.3.7/bootstrapTable.min.css" rel="stylesheet" />
+<script src="libs/bsTable-3.3.7/bootstrapTable.js"></script>
+<script type="text/javascript">
+
+// toggle visibility of R source blocks in R Markdown output
+function toggle_R() {
+  var x = document.getElementsByClassName('r');
+  if (x.length == 0) return;
+  function toggle_vis(o) {
+    var d = o.style.display;
+    o.style.display = (d == 'block' || d == '') ? 'none':'block';
+  }
+
+  for (i = 0; i < x.length; i++) {
+    var y = x[i];
+    if (y.tagName.toLowerCase() === 'pre') toggle_vis(y);
+  }
+
+    var elem = document.getElementById("myButton1");
+    if (elem.value === "Hide Code") elem.value = "Show Code";
+    else elem.value = "Hide Code";
+}
+
+document.write('<input onclick="toggle_R();" type="button" value="Hide Code" id="myButton1" style="position: absolute; top: 10%; right: 2%; z-index: 200"></input>')
+
+</script>
+
+
+<style type="text/css">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+    color: #aaaaaa;
+  }
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+code span.at { color: #7d9029; } /* Attribute */
+code span.bn { color: #40a070; } /* BaseN */
+code span.bu { color: #008000; } /* BuiltIn */
+code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+code span.ch { color: #4070a0; } /* Char */
+code span.cn { color: #880000; } /* Constant */
+code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+code span.dt { color: #902000; } /* DataType */
+code span.dv { color: #40a070; } /* DecVal */
+code span.er { color: #ff0000; font-weight: bold; } /* Error */
+code span.ex { } /* Extension */
+code span.fl { color: #40a070; } /* Float */
+code span.fu { color: #06287e; } /* Function */
+code span.im { color: #008000; font-weight: bold; } /* Import */
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+code span.op { color: #666666; } /* Operator */
+code span.ot { color: #007020; } /* Other */
+code span.pp { color: #bc7a00; } /* Preprocessor */
+code span.sc { color: #4070a0; } /* SpecialChar */
+code span.ss { color: #bb6688; } /* SpecialString */
+code span.st { color: #4070a0; } /* String */
+code span.va { color: #19177c; } /* Variable */
+code span.vs { color: #4070a0; } /* VerbatimString */
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+</style>
+
+<style type="text/css">
+  
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+</style>
+
+</head>
+
+<body>
+
+
+
+  <div class="book without-animation with-summary font-size-2 font-family-1" data-basepath=".">
+
+    <div class="book-summary">
+      <nav role="navigation">
+
+<ul class="summary">
+<li class="chapter" data-level="1" data-path="index.html"><a href="index.html"><i class="fa fa-check"></i><b>1</b> Overview</a>
+<ul>
+<li class="chapter" data-level="1.1" data-path="index.html"><a href="index.html#objective"><i class="fa fa-check"></i><b>1.1</b> Objective</a></li>
+<li class="chapter" data-level="1.2" data-path="index.html"><a href="index.html#data-field-validation"><i class="fa fa-check"></i><b>1.2</b> Data &amp; Field Validation</a></li>
+<li class="chapter" data-level="1.3" data-path="index.html"><a href="index.html#point-cloud-processing-via-cloud2trees"><i class="fa fa-check"></i><b>1.3</b> Point Cloud Processing via <code>cloud2trees</code></a></li>
+<li class="chapter" data-level="1.4" data-path="index.html"><a href="index.html#accuracy-evaluation"><i class="fa fa-check"></i><b>1.4</b> Accuracy Evaluation</a></li>
+</ul></li>
+<li class="chapter" data-level="2" data-path="primer.html"><a href="primer.html"><i class="fa fa-check"></i><b>2</b> Primer on Point Cloud Processing</a>
+<ul>
+<li class="chapter" data-level="2.1" data-path="primer.html"><a href="primer.html#data"><i class="fa fa-check"></i><b>2.1</b> Data</a></li>
+<li class="chapter" data-level="2.2" data-path="primer.html"><a href="primer.html#itd-tuning"><i class="fa fa-check"></i><b>2.2</b> ITD Tuning</a>
+<ul>
+<li class="chapter" data-level="2.2.1" data-path="primer.html"><a href="primer.html#rgb-itd_tunining-visualizations"><i class="fa fa-check"></i><b>2.2.1</b> RGB <code>itd_tunining</code> Visualizations</a></li>
+</ul></li>
+<li class="chapter" data-level="2.3" data-path="primer.html"><a href="primer.html#point-cloud-processing-example"><i class="fa fa-check"></i><b>2.3</b> Point Cloud Processing Example</a>
+<ul>
+<li class="chapter" data-level="2.3.1" data-path="primer.html"><a href="primer.html#raster-products"><i class="fa fa-check"></i><b>2.3.1</b> Raster Products</a></li>
+<li class="chapter" data-level="2.3.2" data-path="primer.html"><a href="primer.html#tree-list"><i class="fa fa-check"></i><b>2.3.2</b> Tree list</a></li>
+<li class="chapter" data-level="2.3.3" data-path="primer.html"><a href="primer.html#tree-crowns"><i class="fa fa-check"></i><b>2.3.3</b> Tree Crowns</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="3" data-path="ptcld_time.html"><a href="ptcld_time.html"><i class="fa fa-check"></i><b>3</b> Testing and Processing All Data Sets</a>
+<ul>
+<li class="chapter" data-level="3.1" data-path="ptcld_time.html"><a href="ptcld_time.html#tracking-and-raw-data"><i class="fa fa-check"></i><b>3.1</b> Tracking and Raw Data</a></li>
+<li class="chapter" data-level="3.2" data-path="ptcld_time.html"><a href="ptcld_time.html#process-raw-data"><i class="fa fa-check"></i><b>3.2</b> Process Raw Data</a>
+<ul>
+<li class="chapter" data-level="3.2.1" data-path="ptcld_time.html"><a href="ptcld_time.html#processing-time-testing"><i class="fa fa-check"></i><b>3.2.1</b> Processing Time Testing</a></li>
+</ul></li>
+</ul></li>
+<li class="chapter" data-level="4" data-path="review-of-all-data-sets.html"><a href="review-of-all-data-sets.html"><i class="fa fa-check"></i><b>4</b> Review of All Data Sets</a>
+<ul>
+<li class="chapter" data-level="4.1" data-path="review-of-all-data-sets.html"><a href="review-of-all-data-sets.html#raster-data-and-study-boundary"><i class="fa fa-check"></i><b>4.1</b> Raster Data and Study Boundary</a></li>
+<li class="chapter" data-level="4.2" data-path="review-of-all-data-sets.html"><a href="review-of-all-data-sets.html#field-trees"><i class="fa fa-check"></i><b>4.2</b> Field Trees</a></li>
+<li class="chapter" data-level="4.3" data-path="review-of-all-data-sets.html"><a href="review-of-all-data-sets.html#uas-predicted-trees"><i class="fa fa-check"></i><b>4.3</b> UAS Predicted Trees</a></li>
+<li class="chapter" data-level="4.4" data-path="review-of-all-data-sets.html"><a href="review-of-all-data-sets.html#point-cloud-data-and-processing-time"><i class="fa fa-check"></i><b>4.4</b> Point Cloud Data and Processing Time</a></li>
+<li class="chapter" data-level="4.5" data-path="review-of-all-data-sets.html"><a href="review-of-all-data-sets.html#point-cloud-visual-example"><i class="fa fa-check"></i><b>4.5</b> Point Cloud Visual Example</a></li>
+</ul></li>
+<li class="chapter" data-level="5" data-path="accuracy-evaluation-1.html"><a href="accuracy-evaluation-1.html"><i class="fa fa-check"></i><b>5</b> Accuracy Evaluation</a>
+<ul>
+<li class="chapter" data-level="5.1" data-path="accuracy-evaluation-1.html"><a href="accuracy-evaluation-1.html#detect_metrics_form"><i class="fa fa-check"></i><b>5.1</b> Detection Accuracy Functions</a>
+<ul>
+<li class="chapter" data-level="5.1.1" data-path="accuracy-evaluation-1.html"><a href="accuracy-evaluation-1.html#example-instance-match"><i class="fa fa-check"></i><b>5.1.1</b> Example: Instance Match</a></li>
+<li class="chapter" data-level="5.1.2" data-path="accuracy-evaluation-1.html"><a href="accuracy-evaluation-1.html#example-detection-accuracy"><i class="fa fa-check"></i><b>5.1.2</b> Example: Detection Accuracy</a></li>
+</ul></li>
+<li class="chapter" data-level="5.2" data-path="accuracy-evaluation-1.html"><a href="accuracy-evaluation-1.html#quant_metrics_form"><i class="fa fa-check"></i><b>5.2</b> Quantification Accuracy Metrics</a></li>
+<li class="chapter" data-level="5.3" data-path="accuracy-evaluation-1.html"><a href="accuracy-evaluation-1.html#apply-instance-match"><i class="fa fa-check"></i><b>5.3</b> Apply Instance Match</a></li>
+</ul></li>
+<li class="chapter" data-level="6" data-path="accuracy-results.html"><a href="accuracy-results.html"><i class="fa fa-check"></i><b>6</b> Accuracy Results</a>
+<ul>
+<li class="chapter" data-level="6.1" data-path="accuracy-results.html"><a href="accuracy-results.html#detect_acc"><i class="fa fa-check"></i><b>6.1</b> Detection Accuracy Results</a></li>
+<li class="chapter" data-level="6.2" data-path="accuracy-results.html"><a href="accuracy-results.html#quant_acc"><i class="fa fa-check"></i><b>6.2</b> Quantification Accuracy Results</a></li>
+<li class="chapter" data-level="6.3" data-path="accuracy-results.html"><a href="accuracy-results.html#stand_acc"><i class="fa fa-check"></i><b>6.3</b> Stand-Level Accuracy Results</a></li>
+<li class="chapter" data-level="6.4" data-path="accuracy-results.html"><a href="accuracy-results.html#operational-time-costs-vs.-inventory-accuracy"><i class="fa fa-check"></i><b>6.4</b> Operational Time Costs vs. Inventory Accuracy</a></li>
+<li class="chapter" data-level="6.5" data-path="accuracy-results.html"><a href="accuracy-results.html#statistical-analysis"><i class="fa fa-check"></i><b>6.5</b> Statistical Analysis</a>
+<ul>
+<li class="chapter" data-level="6.5.1" data-path="accuracy-results.html"><a href="accuracy-results.html#aggregated-stand-level"><i class="fa fa-check"></i><b>6.5.1</b> Aggregated Stand-Level</a></li>
+<li class="chapter" data-level="6.5.2" data-path="accuracy-results.html"><a href="accuracy-results.html#individual-tree-level"><i class="fa fa-check"></i><b>6.5.2</b> Individual Tree Level</a></li>
+</ul></li>
+</ul></li>
+</ul>
+
+      </nav>
+    </div>
+
+    <div class="book-body">
+      <div class="body-inner">
+        <div class="book-header" role="navigation">
+          <h1>
+            <i class="fa fa-circle-o-notch fa-spin"></i><a href="./">influence of UAS-lidar flight parameters on tree detection at N1 study site</a>
+          </h1>
+        </div>
+
+        <div class="page-wrapper" tabindex="-1" role="main">
+          <div class="page-inner">
+
+            <section class="normal" id="section-">
+<div id="ptcld_time" class="section level1 hasAnchor" number="3">
+<h1><span class="header-section-number">3</span> Testing and Processing All Data Sets<a href="ptcld_time.html#ptcld_time" class="anchor-section" aria-label="Anchor link to header"></a></h1>
+<p>We’ll now process all of the data sets for this study following the methods outlined in the <a href="primer.html#primer">previous section</a>. Here, we’ll generate the <code>cloud2trees</code> output data for each data set where each data set represents a unique UAS flight plan. Remember, the objective of the study is to compare the tree detection and forest structure outcomes across different UAS-lidar flight plan settings.</p>
+<div id="tracking-and-raw-data" class="section level2 hasAnchor" number="3.1">
+<h2><span class="header-section-number">3.1</span> Tracking and Raw Data<a href="ptcld_time.html#tracking-and-raw-data" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>get a list of the raw point cloud data available and parse the folder names to create a data set with all relevant variables for tracking the different flight setting parameters</p>
+<div class="sourceCode" id="cb65"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb65-1"><a href="ptcld_time.html#cb65-1" tabindex="-1"></a>tracking_df <span class="ot">&lt;-</span></span>
+<span id="cb65-2"><a href="ptcld_time.html#cb65-2" tabindex="-1"></a>  <span class="fu">list.dirs</span>(<span class="st">&quot;../data/raw_las/&quot;</span>, <span class="at">recursive =</span> F) <span class="sc">%&gt;%</span></span>
+<span id="cb65-3"><a href="ptcld_time.html#cb65-3" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">tibble</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb65-4"><a href="ptcld_time.html#cb65-4" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">rename</span>(<span class="at">path =</span> <span class="dv">1</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb65-5"><a href="ptcld_time.html#cb65-5" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb65-6"><a href="ptcld_time.html#cb65-6" tabindex="-1"></a>    <span class="at">folder =</span> <span class="fu">basename</span>(path) <span class="sc">%&gt;%</span> <span class="fu">tolower</span>()</span>
+<span id="cb65-7"><a href="ptcld_time.html#cb65-7" tabindex="-1"></a>    <span class="co"># , path = normalizePath(path)</span></span>
+<span id="cb65-8"><a href="ptcld_time.html#cb65-8" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb65-9"><a href="ptcld_time.html#cb65-9" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">extract</span>(</span>
+<span id="cb65-10"><a href="ptcld_time.html#cb65-10" tabindex="-1"></a>    <span class="at">col =</span> folder</span>
+<span id="cb65-11"><a href="ptcld_time.html#cb65-11" tabindex="-1"></a>    , <span class="at">into =</span> <span class="fu">c</span>(<span class="st">&quot;agl_ft&quot;</span>, <span class="st">&quot;mph&quot;</span>)</span>
+<span id="cb65-12"><a href="ptcld_time.html#cb65-12" tabindex="-1"></a>    <span class="co"># , regex = &quot;([0-9]+)agl_([0-9]+)mph&quot;</span></span>
+<span id="cb65-13"><a href="ptcld_time.html#cb65-13" tabindex="-1"></a>    , <span class="at">regex =</span> <span class="st">&quot;([0-9]+)ft_([0-9]+)mph&quot;</span></span>
+<span id="cb65-14"><a href="ptcld_time.html#cb65-14" tabindex="-1"></a>    , <span class="at">remove =</span> F</span>
+<span id="cb65-15"><a href="ptcld_time.html#cb65-15" tabindex="-1"></a>    , <span class="at">convert =</span> T</span>
+<span id="cb65-16"><a href="ptcld_time.html#cb65-16" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb65-17"><a href="ptcld_time.html#cb65-17" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(agl_ft, mph) <span class="sc">%&gt;%</span> </span>
+<span id="cb65-18"><a href="ptcld_time.html#cb65-18" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb65-19"><a href="ptcld_time.html#cb65-19" tabindex="-1"></a>    <span class="co"># convert to metric</span></span>
+<span id="cb65-20"><a href="ptcld_time.html#cb65-20" tabindex="-1"></a>    <span class="at">altitude_m =</span> <span class="fu">round</span>(agl_ft<span class="sc">/</span><span class="fl">3.281</span>)</span>
+<span id="cb65-21"><a href="ptcld_time.html#cb65-21" tabindex="-1"></a>    , <span class="at">meters_per_second =</span> <span class="fu">round</span>(mph<span class="sc">/</span><span class="fl">2.237</span>,<span class="dv">1</span>)</span>
+<span id="cb65-22"><a href="ptcld_time.html#cb65-22" tabindex="-1"></a>    <span class="co"># factor</span></span>
+<span id="cb65-23"><a href="ptcld_time.html#cb65-23" tabindex="-1"></a>    , <span class="at">dataset_factor =</span> </span>
+<span id="cb65-24"><a href="ptcld_time.html#cb65-24" tabindex="-1"></a>      stringr<span class="sc">::</span><span class="fu">str_glue</span>(<span class="st">&quot;Altitude (m): {altitude_m} | Speed (m/s): {meters_per_second}&quot;</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb65-25"><a href="ptcld_time.html#cb65-25" tabindex="-1"></a>      forcats<span class="sc">::</span><span class="fu">as_factor</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb65-26"><a href="ptcld_time.html#cb65-26" tabindex="-1"></a>      forcats<span class="sc">::</span><span class="fu">fct_inorder</span>(<span class="at">ordered =</span> T)</span>
+<span id="cb65-27"><a href="ptcld_time.html#cb65-27" tabindex="-1"></a>    <span class="co"># , tf = tf==&quot;on&quot;</span></span>
+<span id="cb65-28"><a href="ptcld_time.html#cb65-28" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb65-29"><a href="ptcld_time.html#cb65-29" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">-</span><span class="fu">c</span>(agl_ft,mph)) <span class="sc">%&gt;%</span> </span>
+<span id="cb65-30"><a href="ptcld_time.html#cb65-30" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">rename_with</span>(<span class="at">.cols =</span> <span class="sc">-</span><span class="fu">c</span>(path,folder,dataset_factor), <span class="at">.fn =</span> <span class="sc">~</span><span class="fu">paste0</span>(<span class="st">&quot;flight_&quot;</span>,.x,<span class="at">recycle0 =</span> T) ) <span class="sc">%&gt;%</span> </span>
+<span id="cb65-31"><a href="ptcld_time.html#cb65-31" tabindex="-1"></a>  <span class="co"># add in flight time from DJI mission flight plan on controller</span></span>
+<span id="cb65-32"><a href="ptcld_time.html#cb65-32" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(</span>
+<span id="cb65-33"><a href="ptcld_time.html#cb65-33" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">tribble</span>(</span>
+<span id="cb65-34"><a href="ptcld_time.html#cb65-34" tabindex="-1"></a>      <span class="sc">~</span>flight_altitude_m, <span class="sc">~</span>flight_meters_per_second, <span class="sc">~</span>timer_flight_mission_mins</span>
+<span id="cb65-35"><a href="ptcld_time.html#cb65-35" tabindex="-1"></a>      , <span class="dv">61</span>, <span class="fl">4.5</span>, <span class="fl">17.48</span></span>
+<span id="cb65-36"><a href="ptcld_time.html#cb65-36" tabindex="-1"></a>      , <span class="dv">61</span>, <span class="fl">8.9</span>, <span class="fl">12.38</span></span>
+<span id="cb65-37"><a href="ptcld_time.html#cb65-37" tabindex="-1"></a>      , <span class="dv">61</span>, <span class="fl">13.4</span>, <span class="fl">11.45</span></span>
+<span id="cb65-38"><a href="ptcld_time.html#cb65-38" tabindex="-1"></a>      , <span class="dv">91</span>, <span class="fl">4.5</span>, <span class="fl">11.45</span></span>
+<span id="cb65-39"><a href="ptcld_time.html#cb65-39" tabindex="-1"></a>      , <span class="dv">91</span>, <span class="fl">8.9</span>, <span class="fl">7.93</span></span>
+<span id="cb65-40"><a href="ptcld_time.html#cb65-40" tabindex="-1"></a>      , <span class="dv">91</span>, <span class="fl">13.4</span>, <span class="fl">7.2</span></span>
+<span id="cb65-41"><a href="ptcld_time.html#cb65-41" tabindex="-1"></a>      , <span class="dv">122</span>, <span class="fl">4.5</span>, <span class="fl">9.5</span></span>
+<span id="cb65-42"><a href="ptcld_time.html#cb65-42" tabindex="-1"></a>      , <span class="dv">122</span>, <span class="fl">8.9</span>, <span class="fl">6.48</span></span>
+<span id="cb65-43"><a href="ptcld_time.html#cb65-43" tabindex="-1"></a>      , <span class="dv">122</span>, <span class="fl">13.4</span>, <span class="fl">5.77</span></span>
+<span id="cb65-44"><a href="ptcld_time.html#cb65-44" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span> </span>
+<span id="cb65-45"><a href="ptcld_time.html#cb65-45" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb65-46"><a href="ptcld_time.html#cb65-46" tabindex="-1"></a>      <span class="at">mission_area_ha =</span> <span class="dv">13</span></span>
+<span id="cb65-47"><a href="ptcld_time.html#cb65-47" tabindex="-1"></a>      , <span class="at">mission_mins_per_ha =</span> timer_flight_mission_mins<span class="sc">/</span>mission_area_ha</span>
+<span id="cb65-48"><a href="ptcld_time.html#cb65-48" tabindex="-1"></a>    )</span>
+<span id="cb65-49"><a href="ptcld_time.html#cb65-49" tabindex="-1"></a>    , <span class="at">by =</span> dplyr<span class="sc">::</span><span class="fu">join_by</span>(flight_altitude_m,flight_meters_per_second)</span>
+<span id="cb65-50"><a href="ptcld_time.html#cb65-50" tabindex="-1"></a>  )</span>
+<span id="cb65-51"><a href="ptcld_time.html#cb65-51" tabindex="-1"></a><span class="co"># huh?</span></span>
+<span id="cb65-52"><a href="ptcld_time.html#cb65-52" tabindex="-1"></a>dplyr<span class="sc">::</span><span class="fu">glimpse</span>(tracking_df)</span></code></pre></div>
+<pre><code>## Rows: 9
+## Columns: 8
+## $ path                      &lt;chr&gt; &quot;../data/raw_las/N1_200ft_10mph_Dec26&quot;, &quot;../…
+## $ folder                    &lt;chr&gt; &quot;n1_200ft_10mph_dec26&quot;, &quot;n1_200ft_20mph_dec2…
+## $ flight_altitude_m         &lt;dbl&gt; 61, 61, 61, 91, 91, 91, 122, 122, 122
+## $ flight_meters_per_second  &lt;dbl&gt; 4.5, 8.9, 13.4, 4.5, 8.9, 13.4, 4.5, 8.9, 13…
+## $ dataset_factor            &lt;ord&gt; Altitude (m): 61 | Speed (m/s): 4.5, Altitud…
+## $ timer_flight_mission_mins &lt;dbl&gt; 17.48, 12.38, 11.45, 11.45, 7.93, 7.20, 9.50…
+## $ mission_area_ha           &lt;dbl&gt; 13, 13, 13, 13, 13, 13, 13, 13, 13
+## $ mission_mins_per_ha       &lt;dbl&gt; 1.3446154, 0.9523077, 0.8807692, 0.8807692, …</code></pre>
+<div class="sourceCode" id="cb67"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb67-1"><a href="ptcld_time.html#cb67-1" tabindex="-1"></a><span class="co"># View(tracking_df)</span></span>
+<span id="cb67-2"><a href="ptcld_time.html#cb67-2" tabindex="-1"></a><span class="co"># names(tracking_df)</span></span>
+<span id="cb67-3"><a href="ptcld_time.html#cb67-3" tabindex="-1"></a><span class="co"># make a function to label the dataset_factor for plotting</span></span>
+<span id="cb67-4"><a href="ptcld_time.html#cb67-4" tabindex="-1"></a>dataset_factor_relabel_fn <span class="ot">&lt;-</span> <span class="cf">function</span>(df,<span class="at">chr_ret=</span>F) {</span>
+<span id="cb67-5"><a href="ptcld_time.html#cb67-5" tabindex="-1"></a>  <span class="cf">if</span>(chr_ret){</span>
+<span id="cb67-6"><a href="ptcld_time.html#cb67-6" tabindex="-1"></a>    df <span class="sc">%&gt;%</span> </span>
+<span id="cb67-7"><a href="ptcld_time.html#cb67-7" tabindex="-1"></a>      dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb67-8"><a href="ptcld_time.html#cb67-8" tabindex="-1"></a>      <span class="at">dataset_factor =</span> dataset_factor <span class="sc">%&gt;%</span> </span>
+<span id="cb67-9"><a href="ptcld_time.html#cb67-9" tabindex="-1"></a>        forcats<span class="sc">::</span><span class="fu">fct_relabel</span>(</span>
+<span id="cb67-10"><a href="ptcld_time.html#cb67-10" tabindex="-1"></a>          <span class="co"># ~stringr::str_replace(.x,&quot;m/s&quot;, &quot;m s⁻¹&quot;)</span></span>
+<span id="cb67-11"><a href="ptcld_time.html#cb67-11" tabindex="-1"></a>          <span class="sc">~</span> stringr<span class="sc">::</span><span class="fu">str_replace</span>(.x,<span class="st">&quot;m/s&quot;</span>, <span class="st">&quot;m s\u207B\u00B9&quot;</span>) <span class="sc">%&gt;%</span> stringr<span class="sc">::</span><span class="fu">str_replace</span>(<span class="st">&quot; </span><span class="sc">\\</span><span class="st">| &quot;</span>,<span class="st">&quot;\u000A&quot;</span>)</span>
+<span id="cb67-12"><a href="ptcld_time.html#cb67-12" tabindex="-1"></a>        )</span>
+<span id="cb67-13"><a href="ptcld_time.html#cb67-13" tabindex="-1"></a>    )</span>
+<span id="cb67-14"><a href="ptcld_time.html#cb67-14" tabindex="-1"></a>  }<span class="cf">else</span>{</span>
+<span id="cb67-15"><a href="ptcld_time.html#cb67-15" tabindex="-1"></a>    df <span class="sc">%&gt;%</span> </span>
+<span id="cb67-16"><a href="ptcld_time.html#cb67-16" tabindex="-1"></a>      dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb67-17"><a href="ptcld_time.html#cb67-17" tabindex="-1"></a>      <span class="at">dataset_factor =</span> dataset_factor <span class="sc">%&gt;%</span> </span>
+<span id="cb67-18"><a href="ptcld_time.html#cb67-18" tabindex="-1"></a>        forcats<span class="sc">::</span><span class="fu">fct_relabel</span>(</span>
+<span id="cb67-19"><a href="ptcld_time.html#cb67-19" tabindex="-1"></a>          <span class="co"># ~stringr::str_replace(.x,&quot;m/s&quot;, &quot;m s⁻¹&quot;)</span></span>
+<span id="cb67-20"><a href="ptcld_time.html#cb67-20" tabindex="-1"></a>          <span class="sc">~</span>stringr<span class="sc">::</span><span class="fu">str_replace</span>(.x,<span class="st">&quot;m/s&quot;</span>, <span class="st">&quot;m s\u207B\u00B9&quot;</span>)</span>
+<span id="cb67-21"><a href="ptcld_time.html#cb67-21" tabindex="-1"></a>        )</span>
+<span id="cb67-22"><a href="ptcld_time.html#cb67-22" tabindex="-1"></a>    )</span>
+<span id="cb67-23"><a href="ptcld_time.html#cb67-23" tabindex="-1"></a>  }</span>
+<span id="cb67-24"><a href="ptcld_time.html#cb67-24" tabindex="-1"></a>}</span></code></pre></div>
+<p>let’s check out the basic point cloud information from <code>lidR</code></p>
+<div class="sourceCode" id="cb68"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb68-1"><a href="ptcld_time.html#cb68-1" tabindex="-1"></a>tracking_df<span class="sc">$</span>path <span class="sc">%&gt;%</span> </span>
+<span id="cb68-2"><a href="ptcld_time.html#cb68-2" tabindex="-1"></a>  purrr<span class="sc">::</span><span class="fu">set_names</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb68-3"><a href="ptcld_time.html#cb68-3" tabindex="-1"></a>  <span class="co"># purrr::map(lidR::readLAScatalog)</span></span>
+<span id="cb68-4"><a href="ptcld_time.html#cb68-4" tabindex="-1"></a>  purrr<span class="sc">::</span><span class="fu">map</span>(<span class="cf">function</span>(ff){</span>
+<span id="cb68-5"><a href="ptcld_time.html#cb68-5" tabindex="-1"></a>    ctg <span class="ot">&lt;-</span> lidR<span class="sc">::</span><span class="fu">readLAScatalog</span>(ff)</span>
+<span id="cb68-6"><a href="ptcld_time.html#cb68-6" tabindex="-1"></a>    p <span class="ot">&lt;-</span> ctg <span class="sc">%&gt;%</span> purrr<span class="sc">::</span><span class="fu">pluck</span>(<span class="st">&quot;data&quot;</span>) <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">ungroup</span>() <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">points =</span> <span class="fu">sum</span>(Number.of.point.records))</span>
+<span id="cb68-7"><a href="ptcld_time.html#cb68-7" tabindex="-1"></a>    a <span class="ot">&lt;-</span> ctg <span class="sc">%&gt;%</span> purrr<span class="sc">::</span><span class="fu">pluck</span>(<span class="st">&quot;data&quot;</span>) <span class="sc">%&gt;%</span> sf<span class="sc">::</span><span class="fu">st_union</span>() <span class="sc">%&gt;%</span> sf<span class="sc">::</span><span class="fu">st_area</span>() <span class="sc">%&gt;%</span> <span class="fu">as.numeric</span>()</span>
+<span id="cb68-8"><a href="ptcld_time.html#cb68-8" tabindex="-1"></a>    p <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">area_m2 =</span> a, <span class="at">points_per_m2 =</span> points<span class="sc">/</span>area_m2)</span>
+<span id="cb68-9"><a href="ptcld_time.html#cb68-9" tabindex="-1"></a>  }) <span class="sc">%&gt;%</span> </span>
+<span id="cb68-10"><a href="ptcld_time.html#cb68-10" tabindex="-1"></a>  <span class="fu">list_rbind</span>(<span class="at">names_to =</span> <span class="st">&quot;path&quot;</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb68-11"><a href="ptcld_time.html#cb68-11" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(tracking_df) <span class="sc">%&gt;%</span> </span>
+<span id="cb68-12"><a href="ptcld_time.html#cb68-12" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(dataset_factor) <span class="sc">%&gt;%</span> </span>
+<span id="cb68-13"><a href="ptcld_time.html#cb68-13" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
+<span id="cb68-14"><a href="ptcld_time.html#cb68-14" tabindex="-1"></a>    tidyselect<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;flight_&quot;</span>)</span>
+<span id="cb68-15"><a href="ptcld_time.html#cb68-15" tabindex="-1"></a>    , points, area_m2, points_per_m2</span>
+<span id="cb68-16"><a href="ptcld_time.html#cb68-16" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb68-17"><a href="ptcld_time.html#cb68-17" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb68-18"><a href="ptcld_time.html#cb68-18" tabindex="-1"></a>    <span class="at">area_ha =</span> area_m2<span class="sc">/</span><span class="dv">10000</span></span>
+<span id="cb68-19"><a href="ptcld_time.html#cb68-19" tabindex="-1"></a>    , dplyr<span class="sc">::</span><span class="fu">across</span>(</span>
+<span id="cb68-20"><a href="ptcld_time.html#cb68-20" tabindex="-1"></a>      tidyselect<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;flight_&quot;</span>)</span>
+<span id="cb68-21"><a href="ptcld_time.html#cb68-21" tabindex="-1"></a>      , as.factor</span>
+<span id="cb68-22"><a href="ptcld_time.html#cb68-22" tabindex="-1"></a>    )</span>
+<span id="cb68-23"><a href="ptcld_time.html#cb68-23" tabindex="-1"></a>    , <span class="at">points =</span> scales<span class="sc">::</span><span class="fu">comma</span>(points,<span class="at">accuracy=</span><span class="dv">1</span>)</span>
+<span id="cb68-24"><a href="ptcld_time.html#cb68-24" tabindex="-1"></a>    , dplyr<span class="sc">::</span><span class="fu">across</span>(</span>
+<span id="cb68-25"><a href="ptcld_time.html#cb68-25" tabindex="-1"></a>      dplyr<span class="sc">::</span><span class="fu">where</span>(is.numeric)</span>
+<span id="cb68-26"><a href="ptcld_time.html#cb68-26" tabindex="-1"></a>      , <span class="sc">~</span>scales<span class="sc">::</span><span class="fu">comma</span>(.x,<span class="at">accuracy=</span><span class="fl">0.1</span>)</span>
+<span id="cb68-27"><a href="ptcld_time.html#cb68-27" tabindex="-1"></a>    )</span>
+<span id="cb68-28"><a href="ptcld_time.html#cb68-28" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb68-29"><a href="ptcld_time.html#cb68-29" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">-</span>area_m2) <span class="sc">%&gt;%</span> </span>
+<span id="cb68-30"><a href="ptcld_time.html#cb68-30" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">relocate</span>(area_ha, <span class="at">.before =</span> <span class="st">&quot;points&quot;</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb68-31"><a href="ptcld_time.html#cb68-31" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">kbl</span>(</span>
+<span id="cb68-32"><a href="ptcld_time.html#cb68-32" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;raw point cloud data description&quot;</span></span>
+<span id="cb68-33"><a href="ptcld_time.html#cb68-33" tabindex="-1"></a>    , <span class="at">col.names =</span> <span class="fu">c</span>(</span>
+<span id="cb68-34"><a href="ptcld_time.html#cb68-34" tabindex="-1"></a>      <span class="st">&quot;altitude (m)&quot;</span>, <span class="st">&quot;speed (m sec&lt;sup&gt;-1&lt;/sup&gt;)&quot;</span></span>
+<span id="cb68-35"><a href="ptcld_time.html#cb68-35" tabindex="-1"></a>      <span class="co"># data desc</span></span>
+<span id="cb68-36"><a href="ptcld_time.html#cb68-36" tabindex="-1"></a>      , <span class="st">&quot;area (ha)&quot;</span></span>
+<span id="cb68-37"><a href="ptcld_time.html#cb68-37" tabindex="-1"></a>      , <span class="st">&quot;# points&quot;</span>, <span class="st">&quot;points m&lt;sup&gt;-2&lt;/sup&gt;&quot;</span></span>
+<span id="cb68-38"><a href="ptcld_time.html#cb68-38" tabindex="-1"></a>    )</span>
+<span id="cb68-39"><a href="ptcld_time.html#cb68-39" tabindex="-1"></a>    , <span class="at">escape =</span> F</span>
+<span id="cb68-40"><a href="ptcld_time.html#cb68-40" tabindex="-1"></a>    <span class="co"># , digits = 2</span></span>
+<span id="cb68-41"><a href="ptcld_time.html#cb68-41" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb68-42"><a href="ptcld_time.html#cb68-42" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">kable_styling</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb68-43"><a href="ptcld_time.html#cb68-43" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">column_spec</span>(<span class="fu">c</span>(<span class="dv">2</span>), <span class="at">border_right =</span> <span class="cn">TRUE</span>, <span class="at">include_thead =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb68-44"><a href="ptcld_time.html#cb68-44" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">collapse_rows</span>(<span class="at">columns =</span> <span class="fu">c</span>(<span class="dv">1</span>), <span class="at">valign =</span> <span class="st">&quot;top&quot;</span>)</span></code></pre></div>
+<table class="table" style="margin-left: auto; margin-right: auto;">
+<caption>
+<span id="tab:unnamed-chunk-63">Table 3.1: </span>raw point cloud data description
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+altitude (m)
+</th>
+<th style="text-align:left;border-right:1px solid;">
+speed (m sec<sup>-1</sup>)
+</th>
+<th style="text-align:left;">
+area (ha)
+</th>
+<th style="text-align:left;">
+# points
+</th>
+<th style="text-align:left;">
+points m<sup>-2</sup>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;vertical-align: top !important;" rowspan="3">
+61
+</td>
+<td style="text-align:left;border-right:1px solid;">
+4.5
+</td>
+<td style="text-align:left;">
+23.5
+</td>
+<td style="text-align:left;">
+364,712,077
+</td>
+<td style="text-align:left;">
+1,549.4
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+8.9
+</td>
+<td style="text-align:left;">
+23.5
+</td>
+<td style="text-align:left;">
+240,348,407
+</td>
+<td style="text-align:left;">
+1,023.7
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+13.4
+</td>
+<td style="text-align:left;">
+23.8
+</td>
+<td style="text-align:left;">
+195,321,307
+</td>
+<td style="text-align:left;">
+820.6
+</td>
+</tr>
+<tr>
+<td style="text-align:left;vertical-align: top !important;" rowspan="3">
+91
+</td>
+<td style="text-align:left;border-right:1px solid;">
+4.5
+</td>
+<td style="text-align:left;">
+25.6
+</td>
+<td style="text-align:left;">
+209,466,427
+</td>
+<td style="text-align:left;">
+818.2
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+8.9
+</td>
+<td style="text-align:left;">
+25.9
+</td>
+<td style="text-align:left;">
+134,489,794
+</td>
+<td style="text-align:left;">
+520.1
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+13.4
+</td>
+<td style="text-align:left;">
+25.9
+</td>
+<td style="text-align:left;">
+106,423,565
+</td>
+<td style="text-align:left;">
+410.9
+</td>
+</tr>
+<tr>
+<td style="text-align:left;vertical-align: top !important;" rowspan="3">
+122
+</td>
+<td style="text-align:left;border-right:1px solid;">
+4.5
+</td>
+<td style="text-align:left;">
+29.5
+</td>
+<td style="text-align:left;">
+137,116,639
+</td>
+<td style="text-align:left;">
+465.0
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+8.9
+</td>
+<td style="text-align:left;">
+30.1
+</td>
+<td style="text-align:left;">
+92,517,568
+</td>
+<td style="text-align:left;">
+307.2
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+13.4
+</td>
+<td style="text-align:left;">
+30.3
+</td>
+<td style="text-align:left;">
+72,236,676
+</td>
+<td style="text-align:left;">
+238.2
+</td>
+</tr>
+</tbody>
+</table>
+<p>let’s get the shared overlap between the point cloud data so that we can standardize the area processed across data sets. this will ensure that the denominator when calculating per area metrics such as point density (points m<sup>-2</sup>) will remain consistent for our reported results</p>
+<div class="sourceCode" id="cb69"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb69-1"><a href="ptcld_time.html#cb69-1" tabindex="-1"></a>crs_temp <span class="ot">&lt;-</span></span>
+<span id="cb69-2"><a href="ptcld_time.html#cb69-2" tabindex="-1"></a>  tracking_df<span class="sc">$</span>path[<span class="dv">1</span>] <span class="sc">%&gt;%</span> </span>
+<span id="cb69-3"><a href="ptcld_time.html#cb69-3" tabindex="-1"></a>  <span class="fu">list.files</span>(<span class="at">pattern =</span> <span class="st">&quot;*.(las|laz)$&quot;</span>, <span class="at">full.names =</span> T) <span class="sc">%&gt;%</span> </span>
+<span id="cb69-4"><a href="ptcld_time.html#cb69-4" tabindex="-1"></a>  .[<span class="dv">1</span>] <span class="sc">%&gt;%</span> </span>
+<span id="cb69-5"><a href="ptcld_time.html#cb69-5" tabindex="-1"></a>  lidR<span class="sc">::</span><span class="fu">readLASheader</span>() <span class="sc">%&gt;%</span></span>
+<span id="cb69-6"><a href="ptcld_time.html#cb69-6" tabindex="-1"></a>  lidR<span class="sc">::</span><span class="fu">st_crs</span>()</span>
+<span id="cb69-7"><a href="ptcld_time.html#cb69-7" tabindex="-1"></a>las_ctg_list_temp <span class="ot">&lt;-</span> </span>
+<span id="cb69-8"><a href="ptcld_time.html#cb69-8" tabindex="-1"></a>  tracking_df<span class="sc">$</span>path <span class="sc">%&gt;%</span> </span>
+<span id="cb69-9"><a href="ptcld_time.html#cb69-9" tabindex="-1"></a>  purrr<span class="sc">::</span><span class="fu">set_names</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb69-10"><a href="ptcld_time.html#cb69-10" tabindex="-1"></a>  purrr<span class="sc">::</span><span class="fu">map</span>(</span>
+<span id="cb69-11"><a href="ptcld_time.html#cb69-11" tabindex="-1"></a>    \(las_f)</span>
+<span id="cb69-12"><a href="ptcld_time.html#cb69-12" tabindex="-1"></a>    las_f <span class="sc">%&gt;%</span> </span>
+<span id="cb69-13"><a href="ptcld_time.html#cb69-13" tabindex="-1"></a>    lidR<span class="sc">::</span><span class="fu">readLAScatalog</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb69-14"><a href="ptcld_time.html#cb69-14" tabindex="-1"></a>    cloud2trees<span class="sc">:::</span><span class="fu">check_las_ctg_empty</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb69-15"><a href="ptcld_time.html#cb69-15" tabindex="-1"></a>    purrr<span class="sc">::</span><span class="fu">pluck</span>(<span class="st">&quot;data&quot;</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb69-16"><a href="ptcld_time.html#cb69-16" tabindex="-1"></a>    <span class="co"># dplyr::select(</span></span>
+<span id="cb69-17"><a href="ptcld_time.html#cb69-17" tabindex="-1"></a>    <span class="co">#   Number.of.point.records</span></span>
+<span id="cb69-18"><a href="ptcld_time.html#cb69-18" tabindex="-1"></a>    <span class="co">#   , CRS</span></span>
+<span id="cb69-19"><a href="ptcld_time.html#cb69-19" tabindex="-1"></a>    <span class="co"># ) %&gt;% </span></span>
+<span id="cb69-20"><a href="ptcld_time.html#cb69-20" tabindex="-1"></a>    <span class="co"># dplyr::mutate(CRS=as.numeric(CRS)) %&gt;% </span></span>
+<span id="cb69-21"><a href="ptcld_time.html#cb69-21" tabindex="-1"></a>    sf<span class="sc">::</span><span class="fu">st_transform</span>(crs_temp) <span class="sc">%&gt;%</span> </span>
+<span id="cb69-22"><a href="ptcld_time.html#cb69-22" tabindex="-1"></a>    sf<span class="sc">::</span><span class="fu">st_union</span>()</span>
+<span id="cb69-23"><a href="ptcld_time.html#cb69-23" tabindex="-1"></a>  )</span>
+<span id="cb69-24"><a href="ptcld_time.html#cb69-24" tabindex="-1"></a><span class="fu">names</span>(las_ctg_list_temp) <span class="ot">&lt;-</span> <span class="fu">names</span>(las_ctg_list_temp) <span class="sc">%&gt;%</span> <span class="fu">basename</span>() <span class="sc">%&gt;%</span> <span class="fu">tolower</span>()</span>
+<span id="cb69-25"><a href="ptcld_time.html#cb69-25" tabindex="-1"></a></span>
+<span id="cb69-26"><a href="ptcld_time.html#cb69-26" tabindex="-1"></a><span class="co"># las_ctg_list_temp</span></span>
+<span id="cb69-27"><a href="ptcld_time.html#cb69-27" tabindex="-1"></a></span>
+<span id="cb69-28"><a href="ptcld_time.html#cb69-28" tabindex="-1"></a>las_ctg_overlap_sf <span class="ot">&lt;-</span> las_ctg_list_temp <span class="sc">%&gt;%</span> purrr<span class="sc">::</span><span class="fu">reduce</span>(sf<span class="sc">::</span>st_intersection)</span>
+<span id="cb69-29"><a href="ptcld_time.html#cb69-29" tabindex="-1"></a><span class="co"># las_ctg_overlap_sf</span></span></code></pre></div>
+<p>and we’ll load in the stand boundary to get an idea of how our UAS data relates</p>
+<div class="sourceCode" id="cb70"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb70-1"><a href="ptcld_time.html#cb70-1" tabindex="-1"></a>stand_boundary <span class="ot">&lt;-</span></span>
+<span id="cb70-2"><a href="ptcld_time.html#cb70-2" tabindex="-1"></a>  sf<span class="sc">::</span><span class="fu">st_read</span>(</span>
+<span id="cb70-3"><a href="ptcld_time.html#cb70-3" tabindex="-1"></a>    <span class="st">&quot;../data/N1_Boundary/N1_Boundary.shp&quot;</span></span>
+<span id="cb70-4"><a href="ptcld_time.html#cb70-4" tabindex="-1"></a>    <span class="co"># &quot;c:/data/usfs/uas_sfm_tree_detection/data/field_validation/field_data_Boundary.shp&quot;</span></span>
+<span id="cb70-5"><a href="ptcld_time.html#cb70-5" tabindex="-1"></a>    , <span class="at">quiet =</span> T</span>
+<span id="cb70-6"><a href="ptcld_time.html#cb70-6" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb70-7"><a href="ptcld_time.html#cb70-7" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">rename_with</span>(tolower) <span class="sc">%&gt;%</span> </span>
+<span id="cb70-8"><a href="ptcld_time.html#cb70-8" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(</span>
+<span id="cb70-9"><a href="ptcld_time.html#cb70-9" tabindex="-1"></a>    name<span class="sc">==</span><span class="st">&quot;N1&quot;</span></span>
+<span id="cb70-10"><a href="ptcld_time.html#cb70-10" tabindex="-1"></a>    <span class="co"># site==&quot;N1&quot;</span></span>
+<span id="cb70-11"><a href="ptcld_time.html#cb70-11" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb70-12"><a href="ptcld_time.html#cb70-12" tabindex="-1"></a>  sf<span class="sc">::</span><span class="fu">st_transform</span>(crs_temp) <span class="sc">%&gt;%</span> </span>
+<span id="cb70-13"><a href="ptcld_time.html#cb70-13" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">stand_area_m2 =</span> sf<span class="sc">::</span><span class="fu">st_area</span>(.) <span class="sc">%&gt;%</span> <span class="fu">as.numeric</span>())</span>
+<span id="cb70-14"><a href="ptcld_time.html#cb70-14" tabindex="-1"></a><span class="co"># what</span></span>
+<span id="cb70-15"><a href="ptcld_time.html#cb70-15" tabindex="-1"></a><span class="co"># stand_boundary %&gt;% dplyr::glimpse()</span></span>
+<span id="cb70-16"><a href="ptcld_time.html#cb70-16" tabindex="-1"></a><span class="co"># stand_boundary$stand_area_m2/10000</span></span></code></pre></div>
+<p>let’s plot all of that</p>
+<div class="sourceCode" id="cb71"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb71-1"><a href="ptcld_time.html#cb71-1" tabindex="-1"></a><span class="co"># let&#39;s plot all of that</span></span>
+<span id="cb71-2"><a href="ptcld_time.html#cb71-2" tabindex="-1"></a>ggplot2<span class="sc">::</span><span class="fu">ggplot</span>() <span class="sc">+</span> </span>
+<span id="cb71-3"><a href="ptcld_time.html#cb71-3" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_sf</span>(</span>
+<span id="cb71-4"><a href="ptcld_time.html#cb71-4" tabindex="-1"></a>    <span class="at">data =</span> las_ctg_overlap_sf</span>
+<span id="cb71-5"><a href="ptcld_time.html#cb71-5" tabindex="-1"></a>    , <span class="at">mapping =</span> ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">color =</span> <span class="st">&quot;point cloud</span><span class="sc">\n</span><span class="st">shared overlap&quot;</span>, <span class="at">fill =</span> <span class="st">&quot;point cloud</span><span class="sc">\n</span><span class="st">shared overlap&quot;</span>)</span>
+<span id="cb71-6"><a href="ptcld_time.html#cb71-6" tabindex="-1"></a>    , <span class="at">lwd =</span> <span class="dv">3</span></span>
+<span id="cb71-7"><a href="ptcld_time.html#cb71-7" tabindex="-1"></a>    , <span class="at">alpha =</span> <span class="fl">0.5</span></span>
+<span id="cb71-8"><a href="ptcld_time.html#cb71-8" tabindex="-1"></a>    <span class="co"># , show.legend = c(fill = F, color = T)</span></span>
+<span id="cb71-9"><a href="ptcld_time.html#cb71-9" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
+<span id="cb71-10"><a href="ptcld_time.html#cb71-10" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_sf</span>(</span>
+<span id="cb71-11"><a href="ptcld_time.html#cb71-11" tabindex="-1"></a>    <span class="at">data =</span> stand_boundary</span>
+<span id="cb71-12"><a href="ptcld_time.html#cb71-12" tabindex="-1"></a>    , <span class="at">mapping =</span> ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">color =</span> <span class="st">&quot;stand boundary&quot;</span>,<span class="at">fill =</span> <span class="st">&quot;stand boundary&quot;</span>)</span>
+<span id="cb71-13"><a href="ptcld_time.html#cb71-13" tabindex="-1"></a>    , <span class="at">lwd =</span> <span class="dv">2</span></span>
+<span id="cb71-14"><a href="ptcld_time.html#cb71-14" tabindex="-1"></a>    , <span class="at">alpha =</span> <span class="dv">0</span></span>
+<span id="cb71-15"><a href="ptcld_time.html#cb71-15" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
+<span id="cb71-16"><a href="ptcld_time.html#cb71-16" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">geom_sf</span>(</span>
+<span id="cb71-17"><a href="ptcld_time.html#cb71-17" tabindex="-1"></a>    <span class="at">data =</span> </span>
+<span id="cb71-18"><a href="ptcld_time.html#cb71-18" tabindex="-1"></a>      las_ctg_list_temp <span class="sc">%&gt;%</span> </span>
+<span id="cb71-19"><a href="ptcld_time.html#cb71-19" tabindex="-1"></a>        purrr<span class="sc">::</span><span class="fu">map</span>(sf<span class="sc">::</span>st_as_sf) <span class="sc">%&gt;%</span> </span>
+<span id="cb71-20"><a href="ptcld_time.html#cb71-20" tabindex="-1"></a>        purrr<span class="sc">::</span><span class="fu">list_rbind</span>(<span class="at">names_to =</span> <span class="st">&quot;folder&quot;</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb71-21"><a href="ptcld_time.html#cb71-21" tabindex="-1"></a>        dplyr<span class="sc">::</span><span class="fu">left_join</span>(tracking_df) <span class="sc">%&gt;%</span> </span>
+<span id="cb71-22"><a href="ptcld_time.html#cb71-22" tabindex="-1"></a>        sf<span class="sc">::</span><span class="fu">st_set_geometry</span>(<span class="st">&quot;x&quot;</span>)</span>
+<span id="cb71-23"><a href="ptcld_time.html#cb71-23" tabindex="-1"></a>    , <span class="at">mapping =</span> ggplot2<span class="sc">::</span><span class="fu">aes</span>(<span class="at">color =</span> dataset_factor,<span class="at">fill =</span> dataset_factor)</span>
+<span id="cb71-24"><a href="ptcld_time.html#cb71-24" tabindex="-1"></a>    , <span class="at">lwd =</span> <span class="fl">1.1</span></span>
+<span id="cb71-25"><a href="ptcld_time.html#cb71-25" tabindex="-1"></a>    , <span class="at">alpha =</span> <span class="dv">0</span></span>
+<span id="cb71-26"><a href="ptcld_time.html#cb71-26" tabindex="-1"></a>  ) <span class="sc">+</span> </span>
+<span id="cb71-27"><a href="ptcld_time.html#cb71-27" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">scale_color_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(viridis<span class="sc">::</span><span class="fu">turbo</span>(<span class="at">n=</span><span class="fu">length</span>(las_ctg_list_temp),<span class="at">end=</span><span class="fl">0.7</span>),<span class="st">&quot;brown&quot;</span>,<span class="st">&quot;black&quot;</span>)) <span class="sc">+</span> </span>
+<span id="cb71-28"><a href="ptcld_time.html#cb71-28" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">scale_fill_manual</span>(<span class="at">values =</span> <span class="fu">c</span>(viridis<span class="sc">::</span><span class="fu">turbo</span>(<span class="at">n=</span><span class="fu">length</span>(las_ctg_list_temp),<span class="at">end=</span><span class="fl">0.7</span>),<span class="st">&quot;brown&quot;</span>,<span class="st">&quot;black&quot;</span>)) <span class="sc">+</span> </span>
+<span id="cb71-29"><a href="ptcld_time.html#cb71-29" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">labs</span>(<span class="at">fill=</span><span class="st">&quot;&quot;</span>,<span class="at">color=</span><span class="st">&quot;&quot;</span>, <span class="at">subtitle =</span> <span class="st">&quot;raw point cloud data extent and shared overlap&quot;</span>) <span class="sc">+</span> </span>
+<span id="cb71-30"><a href="ptcld_time.html#cb71-30" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">theme_void</span>() <span class="sc">+</span> </span>
+<span id="cb71-31"><a href="ptcld_time.html#cb71-31" tabindex="-1"></a>  ggplot2<span class="sc">::</span><span class="fu">guides</span>(</span>
+<span id="cb71-32"><a href="ptcld_time.html#cb71-32" tabindex="-1"></a>    <span class="at">fill =</span> ggplot2<span class="sc">::</span><span class="fu">guide_legend</span>(</span>
+<span id="cb71-33"><a href="ptcld_time.html#cb71-33" tabindex="-1"></a>      <span class="at">override.aes =</span> <span class="fu">list</span>(</span>
+<span id="cb71-34"><a href="ptcld_time.html#cb71-34" tabindex="-1"></a>        <span class="at">shape =</span> <span class="dv">15</span></span>
+<span id="cb71-35"><a href="ptcld_time.html#cb71-35" tabindex="-1"></a>        , <span class="at">size =</span> <span class="dv">5</span></span>
+<span id="cb71-36"><a href="ptcld_time.html#cb71-36" tabindex="-1"></a>        , <span class="at">alpha =</span> <span class="dv">1</span></span>
+<span id="cb71-37"><a href="ptcld_time.html#cb71-37" tabindex="-1"></a>        , <span class="at">linetype =</span> <span class="dv">0</span></span>
+<span id="cb71-38"><a href="ptcld_time.html#cb71-38" tabindex="-1"></a>        , <span class="at">linewidth =</span> <span class="fl">0.5</span></span>
+<span id="cb71-39"><a href="ptcld_time.html#cb71-39" tabindex="-1"></a>      )</span>
+<span id="cb71-40"><a href="ptcld_time.html#cb71-40" tabindex="-1"></a>    )</span>
+<span id="cb71-41"><a href="ptcld_time.html#cb71-41" tabindex="-1"></a>    , <span class="at">color =</span> <span class="st">&quot;none&quot;</span></span>
+<span id="cb71-42"><a href="ptcld_time.html#cb71-42" tabindex="-1"></a>  )</span></code></pre></div>
+<p><img src="uas_lidar_n1_files/figure-html/unnamed-chunk-66-1.png" alt="" width="1008" /></p>
+</div>
+<div id="process-raw-data" class="section level2 hasAnchor" number="3.2">
+<h2><span class="header-section-number">3.2</span> Process Raw Data<a href="ptcld_time.html#process-raw-data" class="anchor-section" aria-label="Anchor link to header"></a></h2>
+<p>first, we’ll crop the raw data to the shared overlap to ensure that the denominator when calculating per area metrics such as point density (points m<sup>-2</sup>) will remain consistent for our reported results</p>
+<div class="sourceCode" id="cb72"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb72-1"><a href="ptcld_time.html#cb72-1" tabindex="-1"></a><span class="co"># set up dir for clipped</span></span>
+<span id="cb72-2"><a href="ptcld_time.html#cb72-2" tabindex="-1"></a>dir_temp <span class="ot">&lt;-</span> <span class="st">&quot;../data/raw_las_clipped&quot;</span></span>
+<span id="cb72-3"><a href="ptcld_time.html#cb72-3" tabindex="-1"></a><span class="cf">if</span>(<span class="sc">!</span><span class="fu">dir.exists</span>(dir_temp)) <span class="fu">dir.create</span>(dir_temp, <span class="at">showWarnings =</span> F)</span>
+<span id="cb72-4"><a href="ptcld_time.html#cb72-4" tabindex="-1"></a></span>
+<span id="cb72-5"><a href="ptcld_time.html#cb72-5" tabindex="-1"></a><span class="co"># ?lidR::clip_roi</span></span>
+<span id="cb72-6"><a href="ptcld_time.html#cb72-6" tabindex="-1"></a>las_clip_temp <span class="ot">&lt;-</span> </span>
+<span id="cb72-7"><a href="ptcld_time.html#cb72-7" tabindex="-1"></a>  tracking_df<span class="sc">$</span>path <span class="sc">%&gt;%</span> </span>
+<span id="cb72-8"><a href="ptcld_time.html#cb72-8" tabindex="-1"></a>  purrr<span class="sc">::</span><span class="fu">map</span>(<span class="cf">function</span>(ff){</span>
+<span id="cb72-9"><a href="ptcld_time.html#cb72-9" tabindex="-1"></a>    ctg_temp <span class="ot">&lt;-</span> <span class="fu">readLAScatalog</span>(ff)</span>
+<span id="cb72-10"><a href="ptcld_time.html#cb72-10" tabindex="-1"></a>    <span class="co"># clipper</span></span>
+<span id="cb72-11"><a href="ptcld_time.html#cb72-11" tabindex="-1"></a>    clipper_temp <span class="ot">&lt;-</span> las_ctg_overlap_sf <span class="sc">%&gt;%</span> sf<span class="sc">::</span><span class="fu">st_transform</span>(lidR<span class="sc">::</span><span class="fu">st_crs</span>(ctg_temp)) <span class="sc">%&gt;%</span> sf<span class="sc">::</span><span class="fu">st_union</span>() <span class="sc">%&gt;%</span> sf<span class="sc">::</span><span class="fu">st_as_sf</span>()</span>
+<span id="cb72-12"><a href="ptcld_time.html#cb72-12" tabindex="-1"></a>    <span class="co"># clipped dir, fnm</span></span>
+<span id="cb72-13"><a href="ptcld_time.html#cb72-13" tabindex="-1"></a>    lidR<span class="sc">::</span><span class="fu">opt_progress</span>(ctg_temp) <span class="ot">&lt;-</span> F</span>
+<span id="cb72-14"><a href="ptcld_time.html#cb72-14" tabindex="-1"></a>    cdir_temp <span class="ot">&lt;-</span> <span class="fu">file.path</span>(dir_temp, <span class="fu">basename</span>(ff))</span>
+<span id="cb72-15"><a href="ptcld_time.html#cb72-15" tabindex="-1"></a>    <span class="cf">if</span>(<span class="sc">!</span><span class="fu">dir.exists</span>(cdir_temp)) <span class="fu">dir.create</span>(cdir_temp, <span class="at">showWarnings =</span> F)</span>
+<span id="cb72-16"><a href="ptcld_time.html#cb72-16" tabindex="-1"></a>    fn_temp <span class="ot">&lt;-</span> <span class="fu">file.path</span>(cdir_temp, <span class="fu">paste0</span>(<span class="fu">basename</span>(ff),<span class="st">&quot;_cropped.las&quot;</span>) )</span>
+<span id="cb72-17"><a href="ptcld_time.html#cb72-17" tabindex="-1"></a>    <span class="co"># clipped do it</span></span>
+<span id="cb72-18"><a href="ptcld_time.html#cb72-18" tabindex="-1"></a>    <span class="cf">if</span>(<span class="sc">!</span><span class="fu">file.exists</span>(fn_temp)){</span>
+<span id="cb72-19"><a href="ptcld_time.html#cb72-19" tabindex="-1"></a>      cropped_ctg_temp <span class="ot">&lt;-</span> lidR<span class="sc">::</span><span class="fu">clip_roi</span>(ctg_temp, clipper_temp)</span>
+<span id="cb72-20"><a href="ptcld_time.html#cb72-20" tabindex="-1"></a>      lidR<span class="sc">::</span><span class="fu">writeLAS</span>(cropped_ctg_temp, <span class="at">file =</span> fn_temp)  </span>
+<span id="cb72-21"><a href="ptcld_time.html#cb72-21" tabindex="-1"></a>    }</span>
+<span id="cb72-22"><a href="ptcld_time.html#cb72-22" tabindex="-1"></a>  })</span>
+<span id="cb72-23"><a href="ptcld_time.html#cb72-23" tabindex="-1"></a></span>
+<span id="cb72-24"><a href="ptcld_time.html#cb72-24" tabindex="-1"></a><span class="co"># update our tracking data</span></span>
+<span id="cb72-25"><a href="ptcld_time.html#cb72-25" tabindex="-1"></a>tracking_df <span class="ot">&lt;-</span> </span>
+<span id="cb72-26"><a href="ptcld_time.html#cb72-26" tabindex="-1"></a>  tracking_df <span class="sc">%&gt;%</span> </span>
+<span id="cb72-27"><a href="ptcld_time.html#cb72-27" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb72-28"><a href="ptcld_time.html#cb72-28" tabindex="-1"></a>    <span class="at">raw_path =</span> path</span>
+<span id="cb72-29"><a href="ptcld_time.html#cb72-29" tabindex="-1"></a>    , <span class="at">path =</span> stringr<span class="sc">::</span><span class="fu">str_replace_all</span>(raw_path, <span class="fu">dirname</span>(raw_path), dir_temp)</span>
+<span id="cb72-30"><a href="ptcld_time.html#cb72-30" tabindex="-1"></a>  )</span></code></pre></div>
+<p>let’s check out the basic point cloud information from <code>lidR</code> now that all point clouds cover the exact same area</p>
+<div class="sourceCode" id="cb73"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb73-1"><a href="ptcld_time.html#cb73-1" tabindex="-1"></a>tracking_df<span class="sc">$</span>path <span class="sc">%&gt;%</span> </span>
+<span id="cb73-2"><a href="ptcld_time.html#cb73-2" tabindex="-1"></a>  purrr<span class="sc">::</span><span class="fu">set_names</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb73-3"><a href="ptcld_time.html#cb73-3" tabindex="-1"></a>  purrr<span class="sc">::</span><span class="fu">map</span>(<span class="cf">function</span>(ff){</span>
+<span id="cb73-4"><a href="ptcld_time.html#cb73-4" tabindex="-1"></a>    ctg <span class="ot">&lt;-</span> lidR<span class="sc">::</span><span class="fu">readLAScatalog</span>(ff)</span>
+<span id="cb73-5"><a href="ptcld_time.html#cb73-5" tabindex="-1"></a>    p <span class="ot">&lt;-</span> ctg <span class="sc">%&gt;%</span> purrr<span class="sc">::</span><span class="fu">pluck</span>(<span class="st">&quot;data&quot;</span>) <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">ungroup</span>() <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">summarise</span>(<span class="at">points =</span> <span class="fu">sum</span>(Number.of.point.records))</span>
+<span id="cb73-6"><a href="ptcld_time.html#cb73-6" tabindex="-1"></a>    a <span class="ot">&lt;-</span> ctg <span class="sc">%&gt;%</span> purrr<span class="sc">::</span><span class="fu">pluck</span>(<span class="st">&quot;data&quot;</span>) <span class="sc">%&gt;%</span> sf<span class="sc">::</span><span class="fu">st_union</span>() <span class="sc">%&gt;%</span> sf<span class="sc">::</span><span class="fu">st_area</span>() <span class="sc">%&gt;%</span> <span class="fu">as.numeric</span>()</span>
+<span id="cb73-7"><a href="ptcld_time.html#cb73-7" tabindex="-1"></a>    p <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">area_m2 =</span> a, <span class="at">points_per_m2 =</span> points<span class="sc">/</span>area_m2)</span>
+<span id="cb73-8"><a href="ptcld_time.html#cb73-8" tabindex="-1"></a>  }) <span class="sc">%&gt;%</span> </span>
+<span id="cb73-9"><a href="ptcld_time.html#cb73-9" tabindex="-1"></a>  <span class="fu">list_rbind</span>(<span class="at">names_to =</span> <span class="st">&quot;path&quot;</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb73-10"><a href="ptcld_time.html#cb73-10" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(tracking_df) <span class="sc">%&gt;%</span> </span>
+<span id="cb73-11"><a href="ptcld_time.html#cb73-11" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(dataset_factor) <span class="sc">%&gt;%</span> </span>
+<span id="cb73-12"><a href="ptcld_time.html#cb73-12" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
+<span id="cb73-13"><a href="ptcld_time.html#cb73-13" tabindex="-1"></a>    tidyselect<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;flight_&quot;</span>)</span>
+<span id="cb73-14"><a href="ptcld_time.html#cb73-14" tabindex="-1"></a>    , points, area_m2, points_per_m2</span>
+<span id="cb73-15"><a href="ptcld_time.html#cb73-15" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb73-16"><a href="ptcld_time.html#cb73-16" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb73-17"><a href="ptcld_time.html#cb73-17" tabindex="-1"></a>    <span class="at">area_ha =</span> area_m2<span class="sc">/</span><span class="dv">10000</span></span>
+<span id="cb73-18"><a href="ptcld_time.html#cb73-18" tabindex="-1"></a>    , dplyr<span class="sc">::</span><span class="fu">across</span>(</span>
+<span id="cb73-19"><a href="ptcld_time.html#cb73-19" tabindex="-1"></a>      tidyselect<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;flight_&quot;</span>)</span>
+<span id="cb73-20"><a href="ptcld_time.html#cb73-20" tabindex="-1"></a>      , as.factor</span>
+<span id="cb73-21"><a href="ptcld_time.html#cb73-21" tabindex="-1"></a>    )</span>
+<span id="cb73-22"><a href="ptcld_time.html#cb73-22" tabindex="-1"></a>    , <span class="at">points =</span> scales<span class="sc">::</span><span class="fu">comma</span>(points,<span class="at">accuracy=</span><span class="dv">1</span>)</span>
+<span id="cb73-23"><a href="ptcld_time.html#cb73-23" tabindex="-1"></a>    , dplyr<span class="sc">::</span><span class="fu">across</span>(</span>
+<span id="cb73-24"><a href="ptcld_time.html#cb73-24" tabindex="-1"></a>      dplyr<span class="sc">::</span><span class="fu">where</span>(is.numeric)</span>
+<span id="cb73-25"><a href="ptcld_time.html#cb73-25" tabindex="-1"></a>      , <span class="sc">~</span>scales<span class="sc">::</span><span class="fu">comma</span>(.x,<span class="at">accuracy=</span><span class="fl">0.1</span>)</span>
+<span id="cb73-26"><a href="ptcld_time.html#cb73-26" tabindex="-1"></a>    )</span>
+<span id="cb73-27"><a href="ptcld_time.html#cb73-27" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb73-28"><a href="ptcld_time.html#cb73-28" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">-</span>area_m2) <span class="sc">%&gt;%</span> </span>
+<span id="cb73-29"><a href="ptcld_time.html#cb73-29" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">relocate</span>(area_ha, <span class="at">.before =</span> <span class="st">&quot;points&quot;</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb73-30"><a href="ptcld_time.html#cb73-30" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">kbl</span>(</span>
+<span id="cb73-31"><a href="ptcld_time.html#cb73-31" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;cropped raw point cloud data description&quot;</span></span>
+<span id="cb73-32"><a href="ptcld_time.html#cb73-32" tabindex="-1"></a>    , <span class="at">col.names =</span> <span class="fu">c</span>(</span>
+<span id="cb73-33"><a href="ptcld_time.html#cb73-33" tabindex="-1"></a>      <span class="st">&quot;altitude (m)&quot;</span>, <span class="st">&quot;speed (m sec&lt;sup&gt;-1&lt;/sup&gt;)&quot;</span></span>
+<span id="cb73-34"><a href="ptcld_time.html#cb73-34" tabindex="-1"></a>      <span class="co"># data desc</span></span>
+<span id="cb73-35"><a href="ptcld_time.html#cb73-35" tabindex="-1"></a>      , <span class="st">&quot;area (ha)&quot;</span></span>
+<span id="cb73-36"><a href="ptcld_time.html#cb73-36" tabindex="-1"></a>      , <span class="st">&quot;# points&quot;</span>, <span class="st">&quot;points m&lt;sup&gt;-2&lt;/sup&gt;&quot;</span></span>
+<span id="cb73-37"><a href="ptcld_time.html#cb73-37" tabindex="-1"></a>    )</span>
+<span id="cb73-38"><a href="ptcld_time.html#cb73-38" tabindex="-1"></a>    , <span class="at">escape =</span> F</span>
+<span id="cb73-39"><a href="ptcld_time.html#cb73-39" tabindex="-1"></a>    <span class="co"># , digits = 2</span></span>
+<span id="cb73-40"><a href="ptcld_time.html#cb73-40" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb73-41"><a href="ptcld_time.html#cb73-41" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">kable_styling</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb73-42"><a href="ptcld_time.html#cb73-42" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">column_spec</span>(<span class="fu">c</span>(<span class="dv">2</span>), <span class="at">border_right =</span> <span class="cn">TRUE</span>, <span class="at">include_thead =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb73-43"><a href="ptcld_time.html#cb73-43" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">collapse_rows</span>(<span class="at">columns =</span> <span class="fu">c</span>(<span class="dv">1</span>), <span class="at">valign =</span> <span class="st">&quot;top&quot;</span>)</span></code></pre></div>
+<table class="table" style="margin-left: auto; margin-right: auto;">
+<caption>
+<span id="tab:unnamed-chunk-69">Table 3.2: </span>cropped raw point cloud data description
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+altitude (m)
+</th>
+<th style="text-align:left;border-right:1px solid;">
+speed (m sec<sup>-1</sup>)
+</th>
+<th style="text-align:left;">
+area (ha)
+</th>
+<th style="text-align:left;">
+# points
+</th>
+<th style="text-align:left;">
+points m<sup>-2</sup>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;vertical-align: top !important;" rowspan="3">
+61
+</td>
+<td style="text-align:left;border-right:1px solid;">
+4.5
+</td>
+<td style="text-align:left;">
+23.2
+</td>
+<td style="text-align:left;">
+364,515,470
+</td>
+<td style="text-align:left;">
+1,573.9
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+8.9
+</td>
+<td style="text-align:left;">
+23.2
+</td>
+<td style="text-align:left;">
+240,244,967
+</td>
+<td style="text-align:left;">
+1,037.4
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+13.4
+</td>
+<td style="text-align:left;">
+23.2
+</td>
+<td style="text-align:left;">
+195,234,561
+</td>
+<td style="text-align:left;">
+843.0
+</td>
+</tr>
+<tr>
+<td style="text-align:left;vertical-align: top !important;" rowspan="3">
+91
+</td>
+<td style="text-align:left;border-right:1px solid;">
+4.5
+</td>
+<td style="text-align:left;">
+23.2
+</td>
+<td style="text-align:left;">
+208,161,848
+</td>
+<td style="text-align:left;">
+898.8
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+8.9
+</td>
+<td style="text-align:left;">
+23.2
+</td>
+<td style="text-align:left;">
+133,435,199
+</td>
+<td style="text-align:left;">
+576.1
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+13.4
+</td>
+<td style="text-align:left;">
+23.2
+</td>
+<td style="text-align:left;">
+105,497,275
+</td>
+<td style="text-align:left;">
+455.5
+</td>
+</tr>
+<tr>
+<td style="text-align:left;vertical-align: top !important;" rowspan="3">
+122
+</td>
+<td style="text-align:left;border-right:1px solid;">
+4.5
+</td>
+<td style="text-align:left;">
+23.2
+</td>
+<td style="text-align:left;">
+133,588,379
+</td>
+<td style="text-align:left;">
+576.8
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+8.9
+</td>
+<td style="text-align:left;">
+23.2
+</td>
+<td style="text-align:left;">
+89,627,984
+</td>
+<td style="text-align:left;">
+387.0
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+13.4
+</td>
+<td style="text-align:left;">
+23.2
+</td>
+<td style="text-align:left;">
+69,859,633
+</td>
+<td style="text-align:left;">
+301.6
+</td>
+</tr>
+</tbody>
+</table>
+<p>interesting.</p>
+<p>let’s now process the un-cropped raw point cloud data since that will most accurately reflect operational usage of the UAS-lidar collection and data processing workflow. That is, it is unlikely that users will crop their point cloud to a specific area prior to processing with <code>cloud2trees</code>; rather, they will just process the raw data exactly as it came from the lidar sensor (and processing software like DJI Terra) without cropping first since that is a step that is: 1) generally unnecessary if the flight was planned to cover the specific area; 2) requires additional coding and processing time that is more complex than just cropping the output raster or spatial tree list data to the area of interest in post-processing</p>
+<div id="processing-time-testing" class="section level3 hasAnchor" number="3.2.1">
+<h3><span class="header-section-number">3.2.1</span> Processing Time Testing<a href="ptcld_time.html#processing-time-testing" class="anchor-section" aria-label="Anchor link to header"></a></h3>
+<p>To account for operating system background processes and minor CPU variations during <code>cloud2trees</code> pipeline execution, let’s process each raw point cloud using 5-10 repetitions. Running multiple executions per dataset allows us to establish a reliable baseline distribution of computational runtimes rather than relying on a single, potentially skewed observation. While flight parameters and point cloud density directly drive overall processing load, individual runtimes can be influenced by transient background CPU tasks. Aggregating runtimes across multiple repetitions enables us to evaluate metrics using central tendencies such as medians or trimmed means (discard fastest and slowest prior to calculating mean) to yield a more reliable computational pipeline performance measure</p>
+<p>all processing was performed on a standard laptop typical of a geospatial analyst running Windows operating system with an Intel i7-10750H CPU with 6-cores and 32 GB RAM</p>
+<div class="sourceCode" id="cb74"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb74-1"><a href="ptcld_time.html#cb74-1" tabindex="-1"></a>ptcld_time_test_fnm <span class="ot">&lt;-</span> <span class="st">&quot;../data/ptcld_time_test.csv&quot;</span></span>
+<span id="cb74-2"><a href="ptcld_time.html#cb74-2" tabindex="-1"></a>n_temp <span class="ot">&lt;-</span> <span class="dv">6</span></span>
+<span id="cb74-3"><a href="ptcld_time.html#cb74-3" tabindex="-1"></a>c2t_output_dir <span class="ot">&lt;-</span> <span class="st">&quot;../data/processed&quot;</span></span>
+<span id="cb74-4"><a href="ptcld_time.html#cb74-4" tabindex="-1"></a>ptcld_time_test_track_dir <span class="ot">&lt;-</span> <span class="fu">file.path</span>(c2t_output_dir, <span class="st">&quot;tracking&quot;</span>)</span>
+<span id="cb74-5"><a href="ptcld_time.html#cb74-5" tabindex="-1"></a><span class="cf">if</span>(<span class="sc">!</span><span class="fu">dir.exists</span>(c2t_output_dir)) <span class="fu">dir.create</span>(c2t_output_dir, <span class="at">showWarnings =</span> F)</span>
+<span id="cb74-6"><a href="ptcld_time.html#cb74-6" tabindex="-1"></a><span class="cf">if</span>(<span class="sc">!</span><span class="fu">dir.exists</span>(ptcld_time_test_track_dir)) <span class="fu">dir.create</span>(ptcld_time_test_track_dir, <span class="at">showWarnings =</span> F)</span>
+<span id="cb74-7"><a href="ptcld_time.html#cb74-7" tabindex="-1"></a><span class="co"># create a data set to track</span></span>
+<span id="cb74-8"><a href="ptcld_time.html#cb74-8" tabindex="-1"></a>ptcld_time_test <span class="ot">&lt;-</span></span>
+<span id="cb74-9"><a href="ptcld_time.html#cb74-9" tabindex="-1"></a>  tracking_df <span class="sc">%&gt;%</span> </span>
+<span id="cb74-10"><a href="ptcld_time.html#cb74-10" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
+<span id="cb74-11"><a href="ptcld_time.html#cb74-11" tabindex="-1"></a>    folder, flight_altitude_m, flight_meters_per_second</span>
+<span id="cb74-12"><a href="ptcld_time.html#cb74-12" tabindex="-1"></a>    , raw_path</span>
+<span id="cb74-13"><a href="ptcld_time.html#cb74-13" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb74-14"><a href="ptcld_time.html#cb74-14" tabindex="-1"></a>  tidyr<span class="sc">::</span><span class="fu">crossing</span>(dplyr<span class="sc">::</span><span class="fu">tibble</span>(<span class="at">rep_number =</span> <span class="fu">c</span>(<span class="dv">1</span><span class="sc">:</span>n_temp))) <span class="sc">%&gt;%</span> </span>
+<span id="cb74-15"><a href="ptcld_time.html#cb74-15" tabindex="-1"></a>  <span class="co"># sort this randomly</span></span>
+<span id="cb74-16"><a href="ptcld_time.html#cb74-16" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">sorter =</span> <span class="fu">runif</span>(<span class="at">n =</span> dplyr<span class="sc">::</span><span class="fu">n</span>())) <span class="sc">%&gt;%</span> </span>
+<span id="cb74-17"><a href="ptcld_time.html#cb74-17" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(sorter) <span class="sc">%&gt;%</span> </span>
+<span id="cb74-18"><a href="ptcld_time.html#cb74-18" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(<span class="sc">-</span>sorter) <span class="sc">%&gt;%</span> </span>
+<span id="cb74-19"><a href="ptcld_time.html#cb74-19" tabindex="-1"></a>  <span class="co"># mark last record per set</span></span>
+<span id="cb74-20"><a href="ptcld_time.html#cb74-20" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(folder) <span class="sc">%&gt;%</span> </span>
+<span id="cb74-21"><a href="ptcld_time.html#cb74-21" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(<span class="at">is_last =</span> dplyr<span class="sc">::</span><span class="fu">row_number</span>()<span class="sc">==</span>dplyr<span class="sc">::</span><span class="fu">n</span>()) <span class="sc">%&gt;%</span> </span>
+<span id="cb74-22"><a href="ptcld_time.html#cb74-22" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">ungroup</span>()</span>
+<span id="cb74-23"><a href="ptcld_time.html#cb74-23" tabindex="-1"></a><span class="co"># ptcld_time_test</span></span>
+<span id="cb74-24"><a href="ptcld_time.html#cb74-24" tabindex="-1"></a><span class="co"># ptcld_time_test %&gt;% dplyr::glimpse()</span></span>
+<span id="cb74-25"><a href="ptcld_time.html#cb74-25" tabindex="-1"></a><span class="co"># process all of the flights n times in a random order and update the tracker</span></span>
+<span id="cb74-26"><a href="ptcld_time.html#cb74-26" tabindex="-1"></a><span class="cf">if</span>(<span class="sc">!</span><span class="fu">file.exists</span>(ptcld_time_test_fnm)){</span>
+<span id="cb74-27"><a href="ptcld_time.html#cb74-27" tabindex="-1"></a>  time_test_temp <span class="ot">&lt;-</span> </span>
+<span id="cb74-28"><a href="ptcld_time.html#cb74-28" tabindex="-1"></a>    <span class="cf">for</span> (rn <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">nrow</span>(ptcld_time_test)) {</span>
+<span id="cb74-29"><a href="ptcld_time.html#cb74-29" tabindex="-1"></a>    <span class="co"># outdir</span></span>
+<span id="cb74-30"><a href="ptcld_time.html#cb74-30" tabindex="-1"></a>    c2t_process_dir <span class="ot">&lt;-</span> <span class="fu">file.path</span>(c2t_output_dir, ptcld_time_test<span class="sc">$</span>folder[rn])</span>
+<span id="cb74-31"><a href="ptcld_time.html#cb74-31" tabindex="-1"></a>    <span class="cf">if</span>(<span class="sc">!</span><span class="fu">dir.exists</span>(c2t_process_dir)) <span class="fu">dir.create</span>(c2t_process_dir, <span class="at">showWarnings =</span> F)</span>
+<span id="cb74-32"><a href="ptcld_time.html#cb74-32" tabindex="-1"></a>    <span class="do">##############################################################</span></span>
+<span id="cb74-33"><a href="ptcld_time.html#cb74-33" tabindex="-1"></a>    <span class="co"># cloud2trees::cloud2trees</span></span>
+<span id="cb74-34"><a href="ptcld_time.html#cb74-34" tabindex="-1"></a>    <span class="do">##############################################################</span></span>
+<span id="cb74-35"><a href="ptcld_time.html#cb74-35" tabindex="-1"></a>      <span class="co"># run it</span></span>
+<span id="cb74-36"><a href="ptcld_time.html#cb74-36" tabindex="-1"></a>      <span class="co"># cloud2trees</span></span>
+<span id="cb74-37"><a href="ptcld_time.html#cb74-37" tabindex="-1"></a>      cloud2trees_ans <span class="ot">&lt;-</span> cloud2trees<span class="sc">::</span><span class="fu">cloud2trees</span>(</span>
+<span id="cb74-38"><a href="ptcld_time.html#cb74-38" tabindex="-1"></a>        <span class="at">output_dir =</span> c2t_process_dir</span>
+<span id="cb74-39"><a href="ptcld_time.html#cb74-39" tabindex="-1"></a>        , <span class="at">input_las_dir =</span> ptcld_time_test<span class="sc">$</span>raw_path[rn] <span class="co"># system.file(&quot;extdata&quot;, &quot;MixedConifer.laz&quot;, package=&quot;lidR&quot;) # ptcld_time_test$raw_path[rn]</span></span>
+<span id="cb74-40"><a href="ptcld_time.html#cb74-40" tabindex="-1"></a>        , <span class="at">accuracy_level =</span> <span class="dv">2</span></span>
+<span id="cb74-41"><a href="ptcld_time.html#cb74-41" tabindex="-1"></a>        , <span class="at">keep_intrmdt =</span> F</span>
+<span id="cb74-42"><a href="ptcld_time.html#cb74-42" tabindex="-1"></a>        , <span class="at">dtm_res_m =</span> <span class="fl">0.5</span></span>
+<span id="cb74-43"><a href="ptcld_time.html#cb74-43" tabindex="-1"></a>        , <span class="at">chm_res_m =</span> <span class="fl">0.25</span></span>
+<span id="cb74-44"><a href="ptcld_time.html#cb74-44" tabindex="-1"></a>        , <span class="at">min_height =</span> <span class="fl">1.37</span> <span class="co"># 1.37 = DBH</span></span>
+<span id="cb74-45"><a href="ptcld_time.html#cb74-45" tabindex="-1"></a>        , <span class="at">ws =</span> my_linear <span class="co"># a custom function</span></span>
+<span id="cb74-46"><a href="ptcld_time.html#cb74-46" tabindex="-1"></a>        <span class="do">###################################</span></span>
+<span id="cb74-47"><a href="ptcld_time.html#cb74-47" tabindex="-1"></a>        <span class="co"># optional parameters to get more tree attributes</span></span>
+<span id="cb74-48"><a href="ptcld_time.html#cb74-48" tabindex="-1"></a>        <span class="do">###################################</span></span>
+<span id="cb74-49"><a href="ptcld_time.html#cb74-49" tabindex="-1"></a>        , <span class="at">estimate_tree_dbh =</span> T <span class="co"># TRUE # DBH</span></span>
+<span id="cb74-50"><a href="ptcld_time.html#cb74-50" tabindex="-1"></a>        , <span class="at">estimate_tree_type =</span> T <span class="co"># TRUE # FIA type</span></span>
+<span id="cb74-51"><a href="ptcld_time.html#cb74-51" tabindex="-1"></a>        <span class="co"># only for the last run we&#39;ll get HMD so that the &quot;norm_las&quot; folder is created in the point_cloud_processing_delivery</span></span>
+<span id="cb74-52"><a href="ptcld_time.html#cb74-52" tabindex="-1"></a>        , <span class="at">estimate_tree_hmd =</span> ptcld_time_test<span class="sc">$</span>is_last[rn] </span>
+<span id="cb74-53"><a href="ptcld_time.html#cb74-53" tabindex="-1"></a>        , <span class="at">hmd_tree_sample_n =</span> <span class="dv">111</span> <span class="co"># doesn&#39;t matter unless estimate_tree_hmd = T</span></span>
+<span id="cb74-54"><a href="ptcld_time.html#cb74-54" tabindex="-1"></a>        , <span class="at">hmd_estimate_missing_hmd =</span> T <span class="co"># doesn&#39;t matter unless estimate_tree_hmd = T</span></span>
+<span id="cb74-55"><a href="ptcld_time.html#cb74-55" tabindex="-1"></a>      )</span>
+<span id="cb74-56"><a href="ptcld_time.html#cb74-56" tabindex="-1"></a>    </span>
+<span id="cb74-57"><a href="ptcld_time.html#cb74-57" tabindex="-1"></a>    <span class="co"># tracking</span></span>
+<span id="cb74-58"><a href="ptcld_time.html#cb74-58" tabindex="-1"></a>    fpp <span class="ot">&lt;-</span> <span class="fu">file.path</span>(c2t_process_dir, <span class="st">&quot;point_cloud_processing_delivery&quot;</span>, <span class="st">&quot;processed_tracking_data.csv&quot;</span>)</span>
+<span id="cb74-59"><a href="ptcld_time.html#cb74-59" tabindex="-1"></a>    t_df <span class="ot">&lt;-</span> </span>
+<span id="cb74-60"><a href="ptcld_time.html#cb74-60" tabindex="-1"></a>      fpp <span class="sc">%&gt;%</span> </span>
+<span id="cb74-61"><a href="ptcld_time.html#cb74-61" tabindex="-1"></a>      readr<span class="sc">::</span><span class="fu">read_csv</span>(<span class="at">show_col_types =</span> F, <span class="at">progress =</span> F) <span class="sc">%&gt;%</span> </span>
+<span id="cb74-62"><a href="ptcld_time.html#cb74-62" tabindex="-1"></a>      dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb74-63"><a href="ptcld_time.html#cb74-63" tabindex="-1"></a>        <span class="at">folder =</span> ptcld_time_test<span class="sc">$</span>folder[rn]</span>
+<span id="cb74-64"><a href="ptcld_time.html#cb74-64" tabindex="-1"></a>        , <span class="at">rep_number =</span> ptcld_time_test<span class="sc">$</span>rep_number[rn]</span>
+<span id="cb74-65"><a href="ptcld_time.html#cb74-65" tabindex="-1"></a>      )</span>
+<span id="cb74-66"><a href="ptcld_time.html#cb74-66" tabindex="-1"></a>    <span class="co"># backup</span></span>
+<span id="cb74-67"><a href="ptcld_time.html#cb74-67" tabindex="-1"></a>    huh <span class="ot">&lt;-</span> </span>
+<span id="cb74-68"><a href="ptcld_time.html#cb74-68" tabindex="-1"></a>      <span class="fu">file.copy</span>(</span>
+<span id="cb74-69"><a href="ptcld_time.html#cb74-69" tabindex="-1"></a>        <span class="at">from =</span> fpp <span class="co"># file.path(c2t_process_dir, &quot;point_cloud_processing_delivery&quot;, &quot;processed_tracking_data.csv&quot;)</span></span>
+<span id="cb74-70"><a href="ptcld_time.html#cb74-70" tabindex="-1"></a>        , <span class="at">to =</span> <span class="fu">file.path</span>(</span>
+<span id="cb74-71"><a href="ptcld_time.html#cb74-71" tabindex="-1"></a>          ptcld_time_test_track_dir</span>
+<span id="cb74-72"><a href="ptcld_time.html#cb74-72" tabindex="-1"></a>          , <span class="fu">paste0</span>(</span>
+<span id="cb74-73"><a href="ptcld_time.html#cb74-73" tabindex="-1"></a>            ptcld_time_test<span class="sc">$</span>folder[rn]</span>
+<span id="cb74-74"><a href="ptcld_time.html#cb74-74" tabindex="-1"></a>            ,<span class="st">&quot;_rep&quot;</span></span>
+<span id="cb74-75"><a href="ptcld_time.html#cb74-75" tabindex="-1"></a>            ,ptcld_time_test<span class="sc">$</span>rep_number[rn]</span>
+<span id="cb74-76"><a href="ptcld_time.html#cb74-76" tabindex="-1"></a>            , <span class="st">&quot;.csv&quot;</span></span>
+<span id="cb74-77"><a href="ptcld_time.html#cb74-77" tabindex="-1"></a>          )</span>
+<span id="cb74-78"><a href="ptcld_time.html#cb74-78" tabindex="-1"></a>        )</span>
+<span id="cb74-79"><a href="ptcld_time.html#cb74-79" tabindex="-1"></a>        , <span class="at">overwrite =</span> T</span>
+<span id="cb74-80"><a href="ptcld_time.html#cb74-80" tabindex="-1"></a>      )</span>
+<span id="cb74-81"><a href="ptcld_time.html#cb74-81" tabindex="-1"></a>    </span>
+<span id="cb74-82"><a href="ptcld_time.html#cb74-82" tabindex="-1"></a>    </span>
+<span id="cb74-83"><a href="ptcld_time.html#cb74-83" tabindex="-1"></a>    <span class="cf">if</span>(rn <span class="sc">==</span> <span class="dv">1</span>){</span>
+<span id="cb74-84"><a href="ptcld_time.html#cb74-84" tabindex="-1"></a>      ptcld_time_test <span class="ot">&lt;-</span> </span>
+<span id="cb74-85"><a href="ptcld_time.html#cb74-85" tabindex="-1"></a>        ptcld_time_test <span class="sc">%&gt;%</span> </span>
+<span id="cb74-86"><a href="ptcld_time.html#cb74-86" tabindex="-1"></a>        dplyr<span class="sc">::</span><span class="fu">left_join</span>(t_df, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;folder&quot;</span>, <span class="st">&quot;rep_number&quot;</span>))</span>
+<span id="cb74-87"><a href="ptcld_time.html#cb74-87" tabindex="-1"></a>    }<span class="cf">else</span>{</span>
+<span id="cb74-88"><a href="ptcld_time.html#cb74-88" tabindex="-1"></a>      ptcld_time_test <span class="ot">&lt;-</span> </span>
+<span id="cb74-89"><a href="ptcld_time.html#cb74-89" tabindex="-1"></a>        ptcld_time_test <span class="sc">%&gt;%</span> </span>
+<span id="cb74-90"><a href="ptcld_time.html#cb74-90" tabindex="-1"></a>        dplyr<span class="sc">::</span><span class="fu">rows_patch</span>(t_df, <span class="at">by =</span> <span class="fu">c</span>(<span class="st">&quot;folder&quot;</span>, <span class="st">&quot;rep_number&quot;</span>), <span class="at">unmatched =</span> <span class="st">&quot;ignore&quot;</span>)  </span>
+<span id="cb74-91"><a href="ptcld_time.html#cb74-91" tabindex="-1"></a>    }</span>
+<span id="cb74-92"><a href="ptcld_time.html#cb74-92" tabindex="-1"></a>  }</span>
+<span id="cb74-93"><a href="ptcld_time.html#cb74-93" tabindex="-1"></a>  </span>
+<span id="cb74-94"><a href="ptcld_time.html#cb74-94" tabindex="-1"></a>  <span class="co"># ptcld_time_test %&gt;% dplyr::glimpse()</span></span>
+<span id="cb74-95"><a href="ptcld_time.html#cb74-95" tabindex="-1"></a>  ptcld_time_test <span class="sc">%&gt;%</span> </span>
+<span id="cb74-96"><a href="ptcld_time.html#cb74-96" tabindex="-1"></a>    readr<span class="sc">::</span><span class="fu">write_csv</span>(<span class="at">file =</span> ptcld_time_test_fnm, <span class="at">progress =</span> F, <span class="at">append =</span> F)</span>
+<span id="cb74-97"><a href="ptcld_time.html#cb74-97" tabindex="-1"></a>}<span class="cf">else</span>{</span>
+<span id="cb74-98"><a href="ptcld_time.html#cb74-98" tabindex="-1"></a>  ptcld_time_test <span class="ot">&lt;-</span> ptcld_time_test_fnm <span class="sc">%&gt;%</span> readr<span class="sc">::</span><span class="fu">read_csv</span>(<span class="at">show_col_types =</span> F, <span class="at">progress =</span> F)</span>
+<span id="cb74-99"><a href="ptcld_time.html#cb74-99" tabindex="-1"></a>}</span>
+<span id="cb74-100"><a href="ptcld_time.html#cb74-100" tabindex="-1"></a><span class="co"># set processed dir in tracking df</span></span>
+<span id="cb74-101"><a href="ptcld_time.html#cb74-101" tabindex="-1"></a>tracking_df <span class="ot">&lt;-</span> </span>
+<span id="cb74-102"><a href="ptcld_time.html#cb74-102" tabindex="-1"></a>  tracking_df <span class="sc">%&gt;%</span> </span>
+<span id="cb74-103"><a href="ptcld_time.html#cb74-103" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb74-104"><a href="ptcld_time.html#cb74-104" tabindex="-1"></a>    <span class="at">clipped_path =</span> path</span>
+<span id="cb74-105"><a href="ptcld_time.html#cb74-105" tabindex="-1"></a>    , <span class="at">path =</span> <span class="fu">file.path</span>(c2t_output_dir, folder)</span>
+<span id="cb74-106"><a href="ptcld_time.html#cb74-106" tabindex="-1"></a>  )</span></code></pre></div>
+<p>let’s quickly look at the trimmed mean of the total processing time, discarding the fastest and slowest runtimes prior to calculating mean. The total processing time includes the time to process the raw point cloud to generate the CHM, perform ITD on the CHM, and estimate DBH based on the FIA regional height-DBH relationship.</p>
+<div class="sourceCode" id="cb75"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb75-1"><a href="ptcld_time.html#cb75-1" tabindex="-1"></a>ptcld_time_test <span class="sc">%&gt;%</span> </span>
+<span id="cb75-2"><a href="ptcld_time.html#cb75-2" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb75-3"><a href="ptcld_time.html#cb75-3" tabindex="-1"></a>    <span class="at">timer_total_time_mins =</span> timer_cloud2raster_mins <span class="sc">+</span> timer_raster2trees_mins <span class="sc">+</span></span>
+<span id="cb75-4"><a href="ptcld_time.html#cb75-4" tabindex="-1"></a>          timer_trees_dbh_mins</span>
+<span id="cb75-5"><a href="ptcld_time.html#cb75-5" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-6"><a href="ptcld_time.html#cb75-6" tabindex="-1"></a>  <span class="co"># remove slowest and fastest</span></span>
+<span id="cb75-7"><a href="ptcld_time.html#cb75-7" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(folder, <span class="fu">desc</span>(timer_total_time_mins), <span class="fu">desc</span>(timer_cloud2raster_mins)) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-8"><a href="ptcld_time.html#cb75-8" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(folder) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-9"><a href="ptcld_time.html#cb75-9" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">filter</span>(</span>
+<span id="cb75-10"><a href="ptcld_time.html#cb75-10" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">row_number</span>() <span class="sc">!=</span> <span class="dv">1</span></span>
+<span id="cb75-11"><a href="ptcld_time.html#cb75-11" tabindex="-1"></a>    <span class="sc">&amp;</span> dplyr<span class="sc">::</span><span class="fu">row_number</span>() <span class="sc">!=</span> dplyr<span class="sc">::</span><span class="fu">n</span>()</span>
+<span id="cb75-12"><a href="ptcld_time.html#cb75-12" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-13"><a href="ptcld_time.html#cb75-13" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">ungroup</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb75-14"><a href="ptcld_time.html#cb75-14" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">left_join</span>(</span>
+<span id="cb75-15"><a href="ptcld_time.html#cb75-15" tabindex="-1"></a>    tracking_df <span class="sc">%&gt;%</span> dplyr<span class="sc">::</span><span class="fu">select</span>(folder,dataset_factor)</span>
+<span id="cb75-16"><a href="ptcld_time.html#cb75-16" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-17"><a href="ptcld_time.html#cb75-17" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">group_by</span>(dataset_factor, flight_altitude_m, flight_meters_per_second, las_area_m2) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-18"><a href="ptcld_time.html#cb75-18" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">summarise</span>(</span>
+<span id="cb75-19"><a href="ptcld_time.html#cb75-19" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">across</span>(</span>
+<span id="cb75-20"><a href="ptcld_time.html#cb75-20" tabindex="-1"></a>      <span class="at">.cols =</span> timer_total_time_mins</span>
+<span id="cb75-21"><a href="ptcld_time.html#cb75-21" tabindex="-1"></a>      , <span class="at">.fns =</span> <span class="fu">list</span>(<span class="at">mean=</span>mean,<span class="at">median=</span>median)</span>
+<span id="cb75-22"><a href="ptcld_time.html#cb75-22" tabindex="-1"></a>    )</span>
+<span id="cb75-23"><a href="ptcld_time.html#cb75-23" tabindex="-1"></a>    , <span class="at">reps =</span> dplyr<span class="sc">::</span><span class="fu">n</span>()</span>
+<span id="cb75-24"><a href="ptcld_time.html#cb75-24" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-25"><a href="ptcld_time.html#cb75-25" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">ungroup</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb75-26"><a href="ptcld_time.html#cb75-26" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb75-27"><a href="ptcld_time.html#cb75-27" tabindex="-1"></a>    <span class="co"># per ha measures</span></span>
+<span id="cb75-28"><a href="ptcld_time.html#cb75-28" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">across</span>(</span>
+<span id="cb75-29"><a href="ptcld_time.html#cb75-29" tabindex="-1"></a>      <span class="at">.cols =</span> tidyselect<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;timer_&quot;</span>)</span>
+<span id="cb75-30"><a href="ptcld_time.html#cb75-30" tabindex="-1"></a>      , <span class="at">.fns =</span> <span class="sc">~</span>.x<span class="sc">/</span>(las_area_m2<span class="sc">/</span><span class="dv">10000</span>)</span>
+<span id="cb75-31"><a href="ptcld_time.html#cb75-31" tabindex="-1"></a>    )</span>
+<span id="cb75-32"><a href="ptcld_time.html#cb75-32" tabindex="-1"></a>    <span class="co"># format</span></span>
+<span id="cb75-33"><a href="ptcld_time.html#cb75-33" tabindex="-1"></a>    , dplyr<span class="sc">::</span><span class="fu">across</span>(</span>
+<span id="cb75-34"><a href="ptcld_time.html#cb75-34" tabindex="-1"></a>      <span class="at">.cols =</span> tidyselect<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;timer_&quot;</span>)</span>
+<span id="cb75-35"><a href="ptcld_time.html#cb75-35" tabindex="-1"></a>      , <span class="sc">~</span>scales<span class="sc">::</span><span class="fu">comma</span>(.x,<span class="at">accuracy=</span><span class="fl">0.01</span>)</span>
+<span id="cb75-36"><a href="ptcld_time.html#cb75-36" tabindex="-1"></a>    )</span>
+<span id="cb75-37"><a href="ptcld_time.html#cb75-37" tabindex="-1"></a>    , dplyr<span class="sc">::</span><span class="fu">across</span>(</span>
+<span id="cb75-38"><a href="ptcld_time.html#cb75-38" tabindex="-1"></a>      <span class="at">.cols =</span> <span class="fu">c</span>(tidyselect<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;flight_&quot;</span>),reps)</span>
+<span id="cb75-39"><a href="ptcld_time.html#cb75-39" tabindex="-1"></a>      , as.factor</span>
+<span id="cb75-40"><a href="ptcld_time.html#cb75-40" tabindex="-1"></a>    )</span>
+<span id="cb75-41"><a href="ptcld_time.html#cb75-41" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-42"><a href="ptcld_time.html#cb75-42" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">arrange</span>(dataset_factor) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-43"><a href="ptcld_time.html#cb75-43" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(</span>
+<span id="cb75-44"><a href="ptcld_time.html#cb75-44" tabindex="-1"></a>    tidyselect<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;flight_&quot;</span>)</span>
+<span id="cb75-45"><a href="ptcld_time.html#cb75-45" tabindex="-1"></a>    , reps</span>
+<span id="cb75-46"><a href="ptcld_time.html#cb75-46" tabindex="-1"></a>    , tidyselect<span class="sc">::</span><span class="fu">starts_with</span>(<span class="st">&quot;timer_&quot;</span>)</span>
+<span id="cb75-47"><a href="ptcld_time.html#cb75-47" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-48"><a href="ptcld_time.html#cb75-48" tabindex="-1"></a>  </span>
+<span id="cb75-49"><a href="ptcld_time.html#cb75-49" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">kbl</span>(</span>
+<span id="cb75-50"><a href="ptcld_time.html#cb75-50" tabindex="-1"></a>    <span class="at">caption =</span> <span class="st">&quot;Data Processing Time Summary&quot;</span></span>
+<span id="cb75-51"><a href="ptcld_time.html#cb75-51" tabindex="-1"></a>    , <span class="at">col.names =</span> <span class="fu">c</span>(</span>
+<span id="cb75-52"><a href="ptcld_time.html#cb75-52" tabindex="-1"></a>      <span class="st">&quot;altitude (m)&quot;</span>, <span class="st">&quot;speed (m sec&lt;sup&gt;-1&lt;/sup&gt;)&quot;</span></span>
+<span id="cb75-53"><a href="ptcld_time.html#cb75-53" tabindex="-1"></a>      <span class="co"># data desc</span></span>
+<span id="cb75-54"><a href="ptcld_time.html#cb75-54" tabindex="-1"></a>      , <span class="st">&quot;processing repititions&lt;br /&gt;after removing&lt;br /&gt;slowest &amp; fastest&quot;</span></span>
+<span id="cb75-55"><a href="ptcld_time.html#cb75-55" tabindex="-1"></a>      , <span class="st">&quot;Mean&lt;br /&gt;processing time&lt;br/&gt;minutes ha&lt;sup&gt;-1&lt;/sup&gt;&quot;</span></span>
+<span id="cb75-56"><a href="ptcld_time.html#cb75-56" tabindex="-1"></a>      , <span class="st">&quot;Median&lt;br /&gt;processing time&lt;br/&gt;minutes ha&lt;sup&gt;-1&lt;/sup&gt;&quot;</span></span>
+<span id="cb75-57"><a href="ptcld_time.html#cb75-57" tabindex="-1"></a>    )</span>
+<span id="cb75-58"><a href="ptcld_time.html#cb75-58" tabindex="-1"></a>    , <span class="at">escape =</span> F</span>
+<span id="cb75-59"><a href="ptcld_time.html#cb75-59" tabindex="-1"></a>    <span class="co"># , digits = 2</span></span>
+<span id="cb75-60"><a href="ptcld_time.html#cb75-60" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-61"><a href="ptcld_time.html#cb75-61" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">kable_styling</span>() <span class="sc">%&gt;%</span> </span>
+<span id="cb75-62"><a href="ptcld_time.html#cb75-62" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">column_spec</span>(<span class="fu">c</span>(<span class="dv">2</span>), <span class="at">border_right =</span> <span class="cn">TRUE</span>, <span class="at">include_thead =</span> <span class="cn">TRUE</span>) <span class="sc">%&gt;%</span> </span>
+<span id="cb75-63"><a href="ptcld_time.html#cb75-63" tabindex="-1"></a>  kableExtra<span class="sc">::</span><span class="fu">collapse_rows</span>(<span class="at">columns =</span> <span class="fu">c</span>(<span class="dv">1</span>), <span class="at">valign =</span> <span class="st">&quot;top&quot;</span>)</span></code></pre></div>
+<table class="table" style="margin-left: auto; margin-right: auto;">
+<caption>
+<span id="tab:unnamed-chunk-73">Table 3.3: </span>Data Processing Time Summary
+</caption>
+<thead>
+<tr>
+<th style="text-align:left;">
+altitude (m)
+</th>
+<th style="text-align:left;border-right:1px solid;">
+speed (m sec<sup>-1</sup>)
+</th>
+<th style="text-align:left;">
+processing repititions<br>after removing<br>slowest &amp; fastest
+</th>
+<th style="text-align:left;">
+Mean<br>processing time<br>minutes ha<sup>-1</sup>
+</th>
+<th style="text-align:left;">
+Median<br>processing time<br>minutes ha<sup>-1</sup>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left;vertical-align: top !important;" rowspan="3">
+61
+</td>
+<td style="text-align:left;border-right:1px solid;">
+4.5
+</td>
+<td style="text-align:left;">
+4
+</td>
+<td style="text-align:left;">
+1.51
+</td>
+<td style="text-align:left;">
+1.51
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+8.9
+</td>
+<td style="text-align:left;">
+4
+</td>
+<td style="text-align:left;">
+1.01
+</td>
+<td style="text-align:left;">
+1.01
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+13.4
+</td>
+<td style="text-align:left;">
+4
+</td>
+<td style="text-align:left;">
+0.84
+</td>
+<td style="text-align:left;">
+0.83
+</td>
+</tr>
+<tr>
+<td style="text-align:left;vertical-align: top !important;" rowspan="3">
+91
+</td>
+<td style="text-align:left;border-right:1px solid;">
+4.5
+</td>
+<td style="text-align:left;">
+4
+</td>
+<td style="text-align:left;">
+0.82
+</td>
+<td style="text-align:left;">
+0.81
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+8.9
+</td>
+<td style="text-align:left;">
+4
+</td>
+<td style="text-align:left;">
+0.55
+</td>
+<td style="text-align:left;">
+0.55
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+13.4
+</td>
+<td style="text-align:left;">
+4
+</td>
+<td style="text-align:left;">
+0.48
+</td>
+<td style="text-align:left;">
+0.47
+</td>
+</tr>
+<tr>
+<td style="text-align:left;vertical-align: top !important;" rowspan="3">
+122
+</td>
+<td style="text-align:left;border-right:1px solid;">
+4.5
+</td>
+<td style="text-align:left;">
+4
+</td>
+<td style="text-align:left;">
+0.52
+</td>
+<td style="text-align:left;">
+0.52
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+8.9
+</td>
+<td style="text-align:left;">
+4
+</td>
+<td style="text-align:left;">
+0.38
+</td>
+<td style="text-align:left;">
+0.37
+</td>
+</tr>
+<tr>
+<td style="text-align:left;border-right:1px solid;">
+13.4
+</td>
+<td style="text-align:left;">
+4
+</td>
+<td style="text-align:left;">
+0.33
+</td>
+<td style="text-align:left;">
+0.33
+</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+            </section>
+
+          </div>
+        </div>
+      </div>
+<a href="primer.html" class="navigation navigation-prev " aria-label="Previous page"><i class="fa fa-angle-left"></i></a>
+<a href="review-of-all-data-sets.html" class="navigation navigation-next " aria-label="Next page"><i class="fa fa-angle-right"></i></a>
+    </div>
+  </div>
+<script src="libs/gitbook-2.6.7/js/app.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/clipboard.min.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-search.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-sharing.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-fontsettings.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-bookdown.js"></script>
+<script src="libs/gitbook-2.6.7/js/jquery.highlight.js"></script>
+<script src="libs/gitbook-2.6.7/js/plugin-clipboard.js"></script>
+<script>
+gitbook.require(["gitbook"], function(gitbook) {
+gitbook.start({
+  "sharing": {
+    "github": false,
+    "facebook": true,
+    "twitter": true,
+    "linkedin": false,
+    "weibo": false,
+    "instapaper": false,
+    "vk": false,
+    "whatsapp": false,
+    "all": ["facebook", "twitter", "linkedin", "weibo", "instapaper"]
+  },
+  "fontsettings": {
+    "theme": "white",
+    "family": "sans",
+    "size": 2
+  },
+  "edit": {
+    "link": null,
+    "text": null
+  },
+  "history": {
+    "link": null,
+    "text": null
+  },
+  "view": {
+    "link": null,
+    "text": null
+  },
+  "download": null,
+  "search": {
+    "engine": "fuse",
+    "options": null
+  },
+  "toc": {
+    "collapse": "subsection"
+  }
+});
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    var src = "true";
+    if (src === "" || src === "true") src = "https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.9/latest.js?config=TeX-MML-AM_CHTML";
+    if (location.protocol !== "file:")
+      if (/^https?:/.test(src))
+        src = src.replace(/^https?:/, '');
+    script.src = src;
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+</body>
+
+</html>

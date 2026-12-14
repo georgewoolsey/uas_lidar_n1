@@ -273,7 +273,7 @@ pairwise_diffs_temp %>%
   ) %>%
   kableExtra::kable_styling() %>% 
   kableExtra::collapse_rows(columns = 1, valign = "top") %>% 
-  kableExtra::scroll_box(height = "100%")
+  kableExtra::scroll_box(height = "7.5in", width = "100%")
 ```
 
 pairwise difference plot
@@ -353,7 +353,7 @@ note that y-axis range ::laugh_cry_emoji::
 
 let's see the relationship between tree detection (recall rate) and tree height within each flight. we'll look at true positive and omissions (FN) and use the field-measured tree height to quantify the proportion of trees within a height bin that were detected by the UAS-lidar
 
-```{r, fig.height=11}
+```{r, fig.height=9.5, fig.width=10}
 # make ggplot2::cut_* bins pretty
 make_bins_pretty <- function(bin_factor, suffix = "") {
   # convert factor to character and remove brackets and parens
@@ -433,7 +433,7 @@ dta_temp %>%
   ggplot2::facet_wrap(
     facets = dplyr::vars(dataset_factor)
     # , rows = dplyr::vars(trtmnt_block)
-    , ncol = 2
+    , ncol = 3
     , axes = "all"
     # , switch = "y"
   ) +
@@ -456,7 +456,7 @@ the trend of increasing detection rate with tree height demonstrated with this d
 
 let's check this for merchantable versus sub-merchantable trees. we'll use 10 cm (`r scales::comma(10/2.54,accuracy=0.1,suffix = " in")`) DBH as a threshold for classifying merchantable and sub-merchantable since it is a common value used in regional forest inventories.
 
-```{r, fig.height=11, fig.width=8.3}
+```{r, fig.height=9.5, fig.width=10}
 # 10 cm DBH, a common regional forest inventory breakpoint for describing merchantable and sub-merchantable forest densities
 ostory_dbh <- 10 # = ~ 4 inches *2.54
 # plt
@@ -525,7 +525,7 @@ dta_temp %>%
   ggplot2::facet_wrap(
     facets = dplyr::vars(dataset_factor)
     # , rows = dplyr::vars(trtmnt_block)
-    , ncol = 2
+    , ncol = 3
     , axes = "all"
     # , switch = "y"
   ) +
@@ -598,7 +598,7 @@ dta_temp %>%
 
 let's look at the commission rate (commission error) by tree height using the UAS-detected tree heights to determine if our ITD variable window function could be improved
 
-```{r, fig.height=11}
+```{r, fig.height=9.5, fig.width=10}
 dta_temp <-
   ground_truth_prediction_match_ans %>%
   purrr::list_rbind(names_to = "dataset_factor") %>%
@@ -662,7 +662,7 @@ dta_temp %>%
   ggplot2::facet_wrap(
     facets = dplyr::vars(dataset_factor)
     # , rows = dplyr::vars(trtmnt_block)
-    , ncol = 2
+    , ncol = 3
     , axes = "all"
     # , switch = "y"
   ) +
@@ -678,7 +678,7 @@ dta_temp %>%
     , axis.text.y = ggplot2::element_blank()
     , axis.ticks.y = ggplot2::element_blank()
   )
-# ggplot2::ggsave("c:/users/georg/Downloads/n1_commission_by_htbin.jpg", height = 11, width = 8)
+
 ```
 
 the commission error (percentage shown in the gray bar) is highest for the intermediate trees which suggests we could potentially improve our ITD window function to decrease the number of trees detected in this middle height range. However, going back to the detection rate above, this same height range also had the lowest detection rate which would suggest we increase the number of trees identified in this height range. This conflict suggests that the trees in this height range are likely difficult to detect for the study area using the data and ITD methods used in this study. For example, they may be subordinate to directly adjacent taller trees with the crowns interlocking, so they are often grouped with the taller tree during the CHM-based ITD.

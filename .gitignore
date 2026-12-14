@@ -41,5 +41,7 @@ vignettes/*.pdf
 .Renviron
 
 data/*
+src/_bookdown_files/*
+src/uas_lidar_n1_files/*
 !data/itd_tuning*.jpg
 
