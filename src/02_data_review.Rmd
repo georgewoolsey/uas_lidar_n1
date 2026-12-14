@@ -24,7 +24,7 @@ chm_rast[1:min(length(chm_rast),2)]
 
 plot CHMs
 
-```{r,eval=F, fig.height=10, fig.width=12, results=F, fig.show='asis'}
+```{r,eval=T, fig.height=10, fig.width=12, results=F, fig.show='asis'}
 # use purrr::walk() because we only want it to draw the plot
 # grDevices::jpeg("../data/plt_chm_ex.jpeg", width = 12, height = 10, units = "in", res = 300)
 graphics::par(mfrow = c(ceiling(length(chm_rast)/3),3)) # mfrow = c(nr, nc)
@@ -135,7 +135,7 @@ dtm_rast[1:min(length(dtm_rast),2)]
 
 plot DTMs
 
-```{r,eval=F, fig.height=10.5, fig.width=10, results=F, fig.show='asis'}
+```{r,eval=T, fig.height=10, fig.width=12, results=F, fig.show='asis'}
 graphics::par(mfrow = c(ceiling(length(dtm_rast)/3),3)) # mfrow = c(nr, nc)
 # use purrr::walk() because we only want it to draw the plot
 purrr::iwalk(
@@ -652,8 +652,10 @@ mapview::mapview(ctg_temp@data$geometry, layer.name = "ptcld")
 ```{r, include=FALSE, eval=FALSE, results=F}
 # names(chm_rast)
 # chm_rast %>% 
+tracking_df$path
 tracking_df$dataset_factor %>% 
   # .[1] %>% 
+  xxxxx # no need to run this unless you need to re-segment trees
   purrr::map(function(nm){
     of_temp <- tracking_df %>% 
       dplyr::filter(dataset_factor==nm) %>% 
@@ -1101,9 +1103,10 @@ timer_df %>%
     mapping = aes(x = flight_altitude_m, y = points_per_m2, color = factor(flight_meters_per_second))
   ) +
   ggplot2::geom_point(size = 5.5, alpha = 0.9) +
-  ggplot2::scale_color_manual(
-    values = viridis::rocket(n = 3, begin = 0.9, end = 0.5)[c(1,3)]
-  ) +
+  ggplot2::scale_color_viridis_d(option = "rocket", begin = 0.9, end = 0.5) +
+  # ggplot2::scale_color_manual(
+  #   values = viridis::rocket(n = 3, begin = 0.9, end = 0.5)[c(1,3)]
+  # ) +
   ggplot2::scale_x_continuous(
     labels=scales::comma
     , breaks = scales::breaks_extended(n=8)
@@ -1141,9 +1144,7 @@ timer_df %>%
     mapping = aes(x = flight_altitude_m, y = timer_total_time_mins_per_ha, color = factor(flight_meters_per_second))
   ) +
   ggplot2::geom_point(size = 5.5, alpha = 0.9) +
-  ggplot2::scale_color_manual(
-    values = viridis::rocket(n = 3, begin = 0.9, end = 0.5)[c(1,3)]
-  ) +
+  ggplot2::scale_color_viridis_d(option = "rocket", begin = 0.9, end = 0.5) +
   ggplot2::scale_x_continuous(
     labels=scales::comma
     , breaks = scales::breaks_extended(n=8)
@@ -1214,9 +1215,7 @@ timer_df %>%
     mapping = aes(x = flight_altitude_m, y = mission_mins_per_ha, color = factor(flight_meters_per_second))
   ) +
   ggplot2::geom_point(size = 5.5, alpha = 0.9) +
-  ggplot2::scale_color_manual(
-    values = viridis::rocket(n = 3, begin = 0.9, end = 0.5)[c(1,3)]
-  ) +
+  ggplot2::scale_color_viridis_d(option = "rocket", begin = 0.9, end = 0.5) +
   ggplot2::scale_x_continuous(
     labels=scales::comma
     , breaks = scales::breaks_extended(n=8)
@@ -1240,7 +1239,7 @@ timer_df %>%
   )
 ```
 
-let's make a slope plot for the influence of speed at a given altitude since we only tested two flight speeds
+let's make a slope plot for the influence of speed at a given altitude comparing the change to the slowest flight tested
 
 ```{r}
 timer_df %>%
@@ -1304,7 +1303,7 @@ timer_df %>%
   #   , hjust = 0
   # ) +
   ggplot2::geom_text(
-    data = function(x){dplyr::filter(x,flight_meters_per_second == "8.9")}
+    data = function(x){dplyr::filter(x,flight_meters_per_second != "4.5")}
     , mapping = ggplot2::aes(label = lab, fontface = "bold")
     , color = "black"
     , size = 4
@@ -1427,7 +1426,7 @@ let's compare the resulting point clouds from the different flights looking at t
 
 we're going to try to use `ggplot2` instead of using `lidR::plot(..., color = "RGB")` in hopes that we have more control over the plot layout and such
 
-```{r,eval=F,purl=FALSE, results=F, message=F, warning=F}
+```{r,eval=T,purl=FALSE, results=F, message=F, warning=F}
 # since we're using ggplot, we need a projection to get that 3D view so that we're not just looking straight across the horizon
 project_3d_to_2d_temp <- function(las_data, azimuth_deg = 45, elevation_deg = 30) {
   # convert degrees to radians
@@ -1493,7 +1492,9 @@ las_df_temp <-
         # file.path(p)
       )
     # clip ctg
-    las_temp <- lidR::clip_roi(ctg_temp, sf::st_transform(aoi_temp,lidR::st_crs(ctg_temp)) )
+    las_temp <- lidR::clip_roi(ctg_temp, sf::st_transform(aoi_temp,lidR::st_crs(ctg_temp)) ) %>% 
+      # remove ground?
+      lidR::filter_poi(Classification != 2L)
     # # las_temp@data %>% dplyr::glimpse()
     # lidR::plot(
     #   las_temp, color = "RGB", bg = "white", legend = F
@@ -1516,7 +1517,7 @@ las_df_temp <-
       )
       # hex_color = grDevices::rgb(R, G, B, maxColorValue = 255) # Change to 65535 if using 16-bit LAS data
     ) %>% 
-    # apply your custom 3d trackball viewpoint transformation matrix
+    # apply custom 3d viewpoint transformation matrix
     project_3d_to_2d_temp(azimuth_deg = -35, elevation_deg = 25) %>% 
     dplyr::select(x_proj, y_proj, Z, hex_color)
     
@@ -1575,7 +1576,7 @@ plt_temp <-
   ggplot2::theme_light()+
   ggplot2::theme(
     legend.position = "none"
-    , strip.text = ggplot2::element_text(size = 10, color = "black", face = "bold")
+    , strip.text = ggplot2::element_text(size = 9.6, color = "black", face = "bold")
     
     , axis.text = ggplot2::element_blank()
     , axis.title = ggplot2::element_blank()
@@ -1583,13 +1584,14 @@ plt_temp <-
     , panel.grid.major = ggplot2::element_blank()
     , panel.grid.minor = ggplot2::element_blank()
   )
+# ggplot2::ggsave("../data/point_cloud_comp.jpg", plot = plt_temp, height = 11.5, width = 8)
 ```
 
 we did a lot of data reading, munging, and plotting. let's check out those point clouds for the `r scales::comma(nrow(extrees_temp),accuracy=1)` trees in the example. The heights of those example trees are: `scales::comma(sort(extrees_temp$tree_height_m),accuracy=0.1,suffix=" m") %>% paste0(collapse = ", ") %>% stringr::str_replace(", (?!.*, )", " and ")`
 
-```{r,eval=F,purl=FALSE, fig.height=10.5, fig.width=9.9}
+```{r,eval=T,purl=FALSE, fig.height=11.5, fig.width=8}
 plt_temp
-ggplot2::ggsave("../data/point_cloud_comp.jpg", plot = plt_temp, height = 10.5, width = 9.9)
+ggplot2::ggsave("../data/point_cloud_comp.jpg", plot = plt_temp, height = 11.5, width = 8)
 # ggplot2::ggsave("../data/point_cloud_comp.jpg", plot = plt_temp, height = 11, width = 6.5)
 
 # tracking_df %>% dplyr::select(folder,dataset_factor)

@@ -8,7 +8,7 @@ get a list of the raw point cloud data available and parse the folder names to c
 
 ```{r}
 tracking_df <-
-  list.dirs("../data/raw_las/", recursive = F) %>% 
+  list.dirs("../data/raw_las/", recursive = F) %>%
   dplyr::tibble() %>%
   dplyr::rename(path = 1) %>% 
   dplyr::mutate(
@@ -18,7 +18,8 @@ tracking_df <-
   tidyr::extract(
     col = folder
     , into = c("agl_ft", "mph")
-    , regex = "([0-9]+)agl_([0-9]+)mph"
+    # , regex = "([0-9]+)agl_([0-9]+)mph"
+    , regex = "([0-9]+)ft_([0-9]+)mph"
     , remove = F
     , convert = T
   ) %>% 
@@ -40,12 +41,15 @@ tracking_df <-
   dplyr::left_join(
     dplyr::tribble(
       ~flight_altitude_m, ~flight_meters_per_second, ~timer_flight_mission_mins
-      , 61, 4.5, 17.5
-      , 61, 8.9, 12.5
-      , 91, 4.5, 11.5
-      , 91, 8.9, 8.0
+      , 61, 4.5, 17.48
+      , 61, 8.9, 12.38
+      , 61, 13.4, 11.45
+      , 91, 4.5, 11.45
+      , 91, 8.9, 7.93
+      , 91, 13.4, 7.2
       , 122, 4.5, 9.5
-      , 122, 8.9, 6.5
+      , 122, 8.9, 6.48
+      , 122, 13.4, 5.77
     ) %>% 
     dplyr::mutate(
       mission_area_ha = 13
@@ -395,7 +399,6 @@ time_test_temp <-
   }
 
 ```
-
 
 ```{r, results=F}
 ptcld_time_test_fnm <- "../data/ptcld_time_test.csv"
