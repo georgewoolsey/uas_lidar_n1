@@ -24,7 +24,8 @@ chm_rast[1:min(length(chm_rast),2)]
 
 plot CHMs
 
-```{r,eval=T, fig.height=10, fig.width=12, results=F, fig.show='asis'}
+```{r,eval=F, fig.height=10, fig.width=12, results=F, fig.show='asis'}
+# scales::show_col(viridis::viridis(n=100, end = 0.6))
 # use purrr::walk() because we only want it to draw the plot
 # grDevices::jpeg("../data/plt_chm_ex.jpeg", width = 12, height = 10, units = "in", res = 300)
 graphics::par(mfrow = c(ceiling(length(chm_rast)/3),3)) # mfrow = c(nr, nc)
@@ -36,7 +37,7 @@ purrr::iwalk(
       x
       # , mar = c(b,l,t,r)
       , mar = c(0.5,0.5,2,2)
-      , col = viridis::plasma(n=100)
+      , col = viridis::viridis(n=100, end = 0.6) # viridis::plasma(n=100)
       , axes = F
       , main = nm
       , plg = list(
@@ -46,7 +47,7 @@ purrr::iwalk(
       , reset = F
     )
     # add stand
-    terra::plot(terra::vect(stand_boundary), lwd = 3, col = NA, border = "blue", axes = F, add = T)
+    terra::plot(terra::vect(stand_boundary), lwd = 3, col = NA, border = "black", axes = F, add = T)
 })
 # grDevices::dev.off()
 
@@ -135,7 +136,7 @@ dtm_rast[1:min(length(dtm_rast),2)]
 
 plot DTMs
 
-```{r,eval=T, fig.height=10, fig.width=12, results=F, fig.show='asis'}
+```{r,eval=F, fig.height=10, fig.width=12, results=F, fig.show='asis'}
 graphics::par(mfrow = c(ceiling(length(dtm_rast)/3),3)) # mfrow = c(nr, nc)
 # use purrr::walk() because we only want it to draw the plot
 purrr::iwalk(
@@ -647,7 +648,7 @@ mapview::mapview(ctg_temp@data$geometry, layer.name = "ptcld")
 
 ```
 
-## UAS Predicted Trees
+## UAS Predicted Trees{#pred_tree_review}
 
 ```{r, include=FALSE, eval=FALSE, results=F}
 # names(chm_rast)
@@ -766,6 +767,244 @@ predicted_trees %>%
   kableExtra::kable_styling() %>% 
   kableExtra::collapse_rows(columns = c(1:2), valign = "top")
 ```
+
+let's explore the trends in number of trees since the spatial coverage of the data across flights is the same (i.e., we're only looking at trees within the stand)
+
+```{r}
+predicted_trees %>% 
+  purrr::map_dfr(\(x) x %>% dplyr::filter(is_in_stand) %>% nrow()) %>% 
+  tidyr::pivot_longer(dplyr::everything()) %>% 
+  dplyr::rename(dataset_factor=name) %>% 
+  dplyr::inner_join(tracking_df, by="dataset_factor") %>% 
+  dplyr::select(dataset_factor, tidyselect::starts_with("flight_"), value) %>% 
+  dataset_factor_relabel_fn() %>% 
+  dplyr::arrange(dataset_factor) %>% 
+  dplyr::mutate(dplyr::across(
+    # tidyselect::starts_with("flight_")
+    flight_meters_per_second 
+    ,as.factor
+  )) %>% 
+  ggplot2::ggplot(
+    mapping = aes(
+      x = flight_altitude_m
+      , y = value
+      , color = flight_meters_per_second
+    )
+  ) +
+  ggplot2::geom_line() +
+  ggplot2::geom_point(size = 5.5, alpha = 0.9) +
+  ggplot2::scale_color_viridis_d(option = "rocket", begin = 0.9, end = 0.5) +
+  # ggplot2::scale_color_manual(
+  #   values = viridis::rocket(n = 3, begin = 0.9, end = 0.5)[c(1,3)]
+  # ) +
+  ggplot2::scale_x_continuous(
+    labels=scales::comma
+    , breaks = scales::breaks_extended(n=8)
+  ) +
+  ggplot2::scale_y_continuous(
+    labels=scales::comma
+    , breaks = scales::breaks_extended(n=8)
+  ) +
+  ggplot2::labs(
+    color = latex2exp::TeX("Speed  $m \\cdot sec^{-1}$ ")
+    , x = "Altitude (m)"
+    , y = "# trees"
+  ) +
+  ggplot2::theme_light() +
+  ggplot2::theme(
+    legend.position = "top"
+    , strip.text.x = ggplot2::element_text(size = 10, color = "black", face = "bold")
+    , strip.text.y = ggplot2::element_text(size = 10, color = "black", face = "bold")
+    , plot.title = ggplot2::element_text(size = 10)
+    , plot.subtitle = ggplot2::element_text(size = 10)
+  ) +
+  ggplot2::guides(
+    color = ggplot2::guide_legend(override.aes = list(shape = 15, size = 6, linetype = NA))
+  )
+```
+
+note the narrow y-axis range on the number of trees, but still interesting. at a given flight speed, the number of detected trees increases as flight altitude increases. 
+
+similarly, at a given flight altitude, the number of detected trees increases as flight speed increases. let's make a plot that makes that more clear
+
+```{r}
+predicted_trees %>% 
+  purrr::map_dfr(\(x) x %>% dplyr::filter(is_in_stand) %>% nrow()) %>% 
+  tidyr::pivot_longer(dplyr::everything()) %>% 
+  dplyr::rename(dataset_factor=name) %>% 
+  dplyr::inner_join(tracking_df, by="dataset_factor") %>% 
+  dplyr::select(dataset_factor, tidyselect::starts_with("flight_"), value) %>% 
+  dataset_factor_relabel_fn() %>% 
+  dplyr::arrange(dataset_factor) %>% 
+  dplyr::mutate(dplyr::across(
+    # tidyselect::starts_with("flight_")
+     flight_altitude_m
+    ,as.factor
+  )) %>% 
+  ggplot2::ggplot(
+    mapping = aes(
+      x = flight_meters_per_second
+      , y = value
+      , color = flight_altitude_m
+    )
+  ) +
+  ggplot2::geom_line() +
+  ggplot2::geom_point(size = 5.5, alpha = 0.9) +
+  ggplot2::scale_color_viridis_d(option = "mako", begin = 0.5, end = 0.1) +
+  # ggplot2::scale_color_manual(
+  #   values = viridis::rocket(n = 3, begin = 0.9, end = 0.5)[c(1,3)]
+  # ) +
+  ggplot2::scale_x_continuous(
+    labels=scales::comma
+    , breaks = scales::breaks_extended(n=8)
+  ) +
+  ggplot2::scale_y_continuous(
+    labels=scales::comma
+    , breaks = scales::breaks_extended(n=8)
+  ) +
+  ggplot2::labs(
+    color = "Altitude (m)"
+    , x = latex2exp::TeX("Speed  $m \\cdot sec^{-1}$ ")
+    , y = "# trees"
+  ) +
+  ggplot2::theme_light() +
+  ggplot2::theme(
+    legend.position = "top"
+    , strip.text.x = ggplot2::element_text(size = 10, color = "black", face = "bold")
+    , strip.text.y = ggplot2::element_text(size = 10, color = "black", face = "bold")
+    , plot.title = ggplot2::element_text(size = 10)
+    , plot.subtitle = ggplot2::element_text(size = 10)
+  ) +
+  ggplot2::guides(
+    color = ggplot2::guide_legend(override.aes = list(shape = 15, size = 6, linetype = NA))
+  )
+```
+
+
+```{r, include=F, eval=F}
+# scales::show_col(viridis::turbo(n = nrow(tracking_df)*2)[c(1:3,8:10,15:17)])
+# pal_individual_flight <- viridis::turbo(n = nrow(tracking_df)*2)[c(1:3,8:10,15:17)]
+predicted_trees %>% 
+  dplyr::bind_rows(.id = "dataset_factor") %>% 
+  sf::st_drop_geometry() %>% 
+  dplyr::filter(is_in_stand) %>% 
+  dplyr::select(dataset_factor, tree_height_m, dbh_cm) %>% 
+  dplyr::mutate(
+    dataset_factor = ordered(dataset_factor, levels(tracking_df$dataset_factor))
+  ) %>% 
+  dataset_factor_relabel_fn() %>% 
+  # dplyr::count(dataset_factor) %>% 
+  dplyr::arrange(dataset_factor) %>% 
+  # dplyr::glimpse()
+# plot dist
+  ggplot2::ggplot(mapping = ggplot2::aes(x = tree_height_m, color = dataset_factor)) +
+  # ggplot2::geom_density(mapping = ggplot2::aes(y=ggplot2::after_stat(scaled)), alpha = 0.7) +
+  ggplot2::geom_density(
+    mapping = ggplot2::aes(y=ggplot2::after_stat(count))
+    , lwd = 2
+    # , linetype = "dashed"
+    , key_glyph = "rect"
+  ) +
+  ggplot2::scale_color_viridis_d(option = "turbo", end = 0.93, direction = -1, alpha = 0.7) +
+  # ggplot2::scale_colorr_manual(values = pal_individual_flight) +
+  
+  # ggplot2::scale_y_continuous(NULL,breaks=NULL) +
+  ggplot2::scale_y_continuous(labels = scales::comma) +
+  ggplot2::scale_x_continuous(breaks=scales::breaks_extended(n=11)) +
+  ggplot2::labs(
+    color=""
+    , x = "Height (m)"
+    , y = "# trees"
+    # , subtitle = "comparison of height and DBH distributions"
+  ) +
+  ggplot2::theme_light() +
+  ggplot2::guides(
+    color = ggplot2::guide_legend(
+      override.aes = list(
+        shape = 15
+        , size = 4
+        , alpha = 1
+        , linetype = 0
+      )
+    )
+    , fill = "none"
+  )
+```
+
+let's check out the size of trees where the flights vary the most in the number of trees detected. for this, we'll bin the tree sizes and look at the distribution for those bins
+
+```{r}
+# make ggplot2::cut_* bins pretty
+make_bins_pretty <- function(bin_factor, suffix = "") {
+  # convert factor to character and remove brackets and parens
+  clean_labels <- bin_factor %>%
+    as.character() %>%
+    stringr::str_replace_all(c("\\[" = "", "\\(" = "", "\\]" = "", "\\)" = "")) %>%
+    stringr::str_replace(",", "-")
+  
+  # suffix
+  if(stringr::str_squish(suffix) != "" && inherits(suffix,"character")){
+    clean_labels <- stringr::str_c(clean_labels, " ", suffix) %>% stringr::str_squish()
+  }
+  
+  # reorder based on the original factor levels 
+  forcats::fct_reorder(factor(clean_labels), as.numeric(bin_factor))
+}
+
+predicted_trees %>% 
+  dplyr::bind_rows(.id = "dataset_factor") %>% 
+  sf::st_drop_geometry() %>% 
+  dplyr::filter(is_in_stand) %>% 
+  dplyr::select(dataset_factor, tree_height_m, dbh_cm) %>% 
+  dplyr::mutate(
+    dataset_factor = ordered(dataset_factor, levels(tracking_df$dataset_factor))
+  ) %>% 
+  dataset_factor_relabel_fn() %>% 
+  # dplyr::count(dataset_factor) %>% 
+  dplyr::arrange(dataset_factor) %>% 
+  dplyr::mutate(
+    tree_height_m_bin = ggplot2::cut_width(tree_height_m, width = 5, boundary = 0, closed = "left") %>% 
+      make_bins_pretty(suffix = "m") %>% 
+      forcats::fct_relabel(~ stringr::str_replace(.x, "^0-", paste0(my_tree_ht_m,"-")) )
+  ) %>% 
+  dplyr::count(dataset_factor, tree_height_m_bin) %>% 
+  dplyr::group_by(dataset_factor) %>% 
+  dplyr::mutate(pct = n/sum(n,na.rm = T)) %>% 
+  dplyr::ungroup() %>% 
+  # dplyr::glimpse()
+  ggplot2::ggplot(
+    mapping = ggplot2::aes(y = n, x = tree_height_m_bin)
+  ) +
+  ggplot2::geom_col(
+    mapping = ggplot2::aes(fill = dataset_factor)
+    , width = 0.6
+    , color = NA, alpha = 0.85
+    , position = "dodge"
+  ) +
+  ggplot2::scale_fill_viridis_d(option = "turbo", end = 0.93, direction = -1, alpha = 0.7) +
+  ggplot2::scale_y_continuous(labels = scales::comma, breaks = scales::breaks_extended(n=10)) +
+  ggplot2::scale_x_discrete(drop = F) +
+  ggplot2::labs(
+    fill=""
+    , x = "tree height bin (m)"
+    , y = "# trees"
+    # , subtitle = "comparison of height and DBH distributions"
+  ) +
+  ggplot2::theme_light() +
+  ggplot2::guides(
+    fill = ggplot2::guide_legend(
+      override.aes = list(
+        shape = 15
+        , size = 4
+        , alpha = 1
+        , linetype = 0
+      )
+    )
+  )
+  
+```
+
+the biggest difference between the number of detected trees across the flights occurs for smaller trees. we'll have to see if this influences the individual tree detection and stand-level measurement accuracy.
 
 check the DBH and height distribution for each data set
 
@@ -1426,7 +1665,7 @@ let's compare the resulting point clouds from the different flights looking at t
 
 we're going to try to use `ggplot2` instead of using `lidR::plot(..., color = "RGB")` in hopes that we have more control over the plot layout and such
 
-```{r,eval=T,purl=FALSE, results=F, fig.show='hide', message=F, warning=F}
+```{r,eval=F,purl=FALSE, results=F, fig.show='hide', message=F, warning=F}
 # since we're using ggplot, we need a projection to get that 3D view so that we're not just looking straight across the horizon
 project_3d_to_2d_temp <- function(las_data, azimuth_deg = 45, elevation_deg = 30) {
   # convert degrees to radians
@@ -1589,7 +1828,7 @@ plt_temp <-
 
 we did a lot of data reading, munging, and plotting. let's check out those point clouds for the `r scales::comma(nrow(extrees_temp),accuracy=1)` trees in the example. The heights of those example trees are: `r scales::comma(sort(extrees_temp$tree_height_m),accuracy=0.1,suffix=" m") %>% paste0(collapse = ", ") %>% stringr::str_replace(", (?!.*, )", " and ")`
 
-```{r,eval=T,purl=FALSE, fig.height=11.5, fig.width=8}
+```{r,eval=F,purl=FALSE, fig.height=11.5, fig.width=8}
 plt_temp
 ggplot2::ggsave("../data/point_cloud_comp.jpg", plot = plt_temp, height = 11.5, width = 8)
 # ggplot2::ggsave("../data/point_cloud_comp.jpg", plot = plt_temp, height = 11, width = 6.5)

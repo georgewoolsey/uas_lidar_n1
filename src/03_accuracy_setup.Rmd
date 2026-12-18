@@ -583,11 +583,12 @@ this is neat, we have the geometry of both the reference and prediction trees as
 let's use the different geometries to plot the instance matching classification
 
 ```{r}
+# scales::show_col(c("#D1D5DB","#E5E7EB","#F4F1EA","#CBD5E1","gray77"))
 # custom palette
 pal_match_grp = c(
-  "omission"= "plum3" # viridis::cividis(3)[1]
-  , "commission"= "gray77"
-  , "true positive"= "darkgoldenrod2" # viridis::cividis(3)[3]
+  "omission"= "#FFD166" # "plum3" # viridis::cividis(3)[1]
+  , "commission"=  "#CBD5E1" # #E5E7EB # #F4F1EA # #D1D5DB # # #CBD5E1 # "gray77"
+  , "true positive"= "#56CFE1" # "darkgoldenrod2" # viridis::cividis(3)[3]
 )
 # scales::show_col(pal_match_grp)
 # plt
@@ -947,7 +948,7 @@ interesting
 
 let's zoom in on an smaller area (0.20 ha) to better visualize the instance matching results
 
-```{r,eval=T, fig.height = 10.2, fig.width = 9.5}
+```{r,eval=F, fig.height = 10.2, fig.width = 9.5}
 # re-read rgb
 rgb_rast_temp <- terra::rast(rgb_rast_fnm) %>% 
   # keep only rgb bands
@@ -1062,6 +1063,325 @@ ggplot2::ggplot() +
   )
 # ggplot2::ggsave(filename = "../data/matchedpts_rgb_facets.jpg", height = 10.2, width = 9.5, dpi = "print")
 ```
+
+```{r, warning=FALSE, message=FALSE, echo=FALSE, include=FALSE}
+remove(list = ls()[grep("_temp",ls())])
+gc()
+```
+
+## Differences in Segmentation
+
+we [noted earlier](#pred_tree_review) that at a given altitude (or speed), the number of predicted trees increases as flight speed (or altitude) increases. these higher tree count predictions are mostly concentrated in the smaller tree size class. let's try to identify what in the CHM what might be causing that and how it influences the segmentation and instance matching results. 
+
+we'll start by creating a grid over the extent of the study boundary to identify areas where there is the most variability in the predicted tree count
+
+```{r}
+cell_res_temp <- round(sqrt(250),1)
+# sf::st_crs(stand_boundary)
+rast_temp <- 
+  stand_boundary %>% 
+  terra::vect() %>% 
+  terra::rast(resolution = cell_res_temp)
+rast_temp <- terra::init(rast_temp, "cell") 
+# rast_temp %>% terra::ncell()
+# rast_temp %>% terra::summary()
+# rast_temp %>% terra::plot()
+# count trees in each cell
+cell_cnt_temp <- 
+  predicted_trees %>% 
+  purrr::map(
+    \(x)
+      x %>% 
+      dplyr::filter(is_in_stand) %>% 
+      terra::vect() %>% 
+      terra::rasterize(rast_temp, fun = "count") %>% 
+      terra::as.data.frame(xy = F, cells = T)
+  ) %>% 
+  purrr::list_rbind(names_to = "dataset_factor") %>% 
+  dplyr::group_by(cell) %>% 
+  dplyr::summarise(
+    tree_count_min = min(count,na.rm=T)
+    , tree_count_max = max(count,na.rm=T)
+    , tree_count_sd = sd(count,na.rm=T)
+  ) %>% 
+  dplyr::mutate(
+    tree_count_range = tree_count_max-tree_count_min
+  ) %>% 
+  dplyr::ungroup()
+
+# dplyr::glimpse(cell_cnt_temp)
+# cell_cnt_temp %>% 
+#   dplyr::arrange(desc(tree_count_sd)) %>% 
+#   head()
+
+# attach aggregate metrics to raster cells then convert to sf
+cell_cnt_sf_temp <- 
+  terra::classify(
+    rast_temp
+    , rcl = cell_cnt_temp %>% dplyr::select(cell,tree_count_sd)
+    , others = NA
+  ) %>% 
+  terra::as.polygons(values=T, aggregate=F) %>% 
+  sf::st_as_sf() %>% 
+  dplyr::rename(tree_count_sd=1)
+# cell_cnt_sf_temp %>% plot()
+# dplyr::glimpse(cell_cnt_sf_temp)
+
+# plot
+cell_cnt_sf_temp %>% 
+  # plt
+  ggplot2::ggplot() +
+    ggplot2::geom_sf(
+      mapping = ggplot2::aes(fill = tree_count_sd)
+      , color = NA
+    ) +
+    ggplot2::geom_sf(
+      data = stand_boundary
+      , fill = NA, color = "black"
+    ) +
+    ggplot2::scale_fill_distiller(
+      palette = "Greys", direction = 1
+      , breaks = scales::breaks_extended(n = 2)
+      , labels = c("low", "high")
+    ) +
+    ggplot2::labs(
+      fill = "variability in\ntree count\nacross flights"
+    ) +
+    ggplot2::theme_light() +
+    ggplot2::theme(
+      legend.position = "top"
+      , legend.title.position = "top",
+      # , legend.title = element_text(hjust = 0.5, margin = margin(b = 10))
+      , panel.grid.major = ggplot2::element_blank()
+      , panel.grid.minor = ggplot2::element_blank()
+      , axis.text = ggplot2::element_blank()
+      , axis.title = ggplot2::element_blank()
+      , axis.ticks = ggplot2::element_blank()
+    )
+```
+
+now, we'll focus on a single cell (`r cell_res_temp` m resolution; `r round(cell_res_temp^2,1)` m^^2) with lots of variation in the number of trees across flights and check out the CHM and predicted and reference tree point locations
+
+```{r}
+# focus on a single cell with lots of variation in the number of trees across flights
+high_sd_cell_temp <- 
+  cell_cnt_sf_temp %>% 
+  dplyr::arrange(desc(tree_count_sd)) %>% 
+  dplyr::slice(1)
+# high_sd_cell_temp %>% sf::st_area() %>% as.numeric()
+
+high_sd_cell_trees_temp <- 
+  predicted_trees %>% 
+  purrr::map(
+    \(pts)
+      pts %>% 
+      dplyr::select(treeID, tree_height_m) %>% 
+      sf::st_intersection(high_sd_cell_temp)
+  ) %>% 
+  purrr::list_rbind(names_to = "dataset_factor") %>% 
+  sf::st_set_geometry("geom") %>% 
+  dplyr::mutate(
+    dataset_factor = ordered(dataset_factor, levels(tracking_df$dataset_factor))
+  ) %>%
+  dataset_factor_relabel_fn() %>% 
+  dplyr::group_by(dataset_factor) %>% 
+  dplyr::mutate(
+    ntrees = dplyr::n()
+  ) %>% 
+  dplyr::ungroup() %>% 
+  dplyr::arrange(dataset_factor) %>% 
+  dplyr::mutate(
+    dataset_factor_new = 
+      dataset_factor %>% 
+      as.character() %>% 
+      stringr::str_c(
+        "\u000a"
+        , scales::comma(ntrees,accuracy=1)
+        , " predicted trees"
+      ) %>% 
+      forcats::fct_inorder(ordered = T)
+  )
+# high_sd_cell_trees_temp %>% dplyr::glimpse()
+# high_sd_cell_trees_temp %>% sf::st_drop_geometry() %>% dplyr::count(dataset_factor_new)
+
+# field trees
+high_sd_cell_f_trees_temp <- 
+  validation_trees %>% 
+  dplyr::select(field_tree_id, field_tree_height_m ) %>% 
+  sf::st_transform(sf::st_crs(high_sd_cell_temp)) %>% 
+  sf::st_intersection(high_sd_cell_temp)
+  
+# high_sd_cell_f_trees_temp %>% 
+#   dplyr::glimpse()
+
+## now the chm rast
+high_sd_cell_chm_temp <- 
+  chm_rast %>% 
+  purrr::map(
+    \(r)
+    terra::crop(
+      r
+      , terra::vect(high_sd_cell_temp)
+      , mask = T
+    ) %>% 
+    terra::as.data.frame(xy=T) %>% 
+    dplyr::rename(chm=3)
+  ) %>% 
+  purrr::list_rbind(names_to = "dataset_factor") %>% 
+  dplyr::mutate(
+    dataset_factor = ordered(dataset_factor, levels(tracking_df$dataset_factor))
+  ) %>%
+  dataset_factor_relabel_fn() %>% 
+  dplyr::left_join(
+    high_sd_cell_trees_temp %>% 
+      sf::st_drop_geometry() %>% 
+      dplyr::distinct(dataset_factor,dataset_factor_new)
+  )
+
+
+# high_sd_cell_chm_temp %>% 
+#   dplyr::glimpse()
+
+high_sd_cell_chm_temp %>% 
+  # plt
+  ggplot2::ggplot() +
+    ggplot2::geom_tile(
+      mapping = ggplot2::aes(x=x,y=y,fill=chm)
+      , color = NA
+    ) +
+    ggplot2::geom_sf(
+      data = high_sd_cell_temp
+      , fill = NA, color = "black"
+    ) +
+    # ggplot2::geom_sf(
+    #   data = high_sd_cell_f_trees_temp
+    #   # mapping = ggplot2::aes(color = tree_height_m)
+    #   , color = "gray"
+    #   , size = 3
+    # ) +
+    ggplot2::geom_sf(
+      data = high_sd_cell_trees_temp
+      , mapping = ggplot2::aes(color = "predicted tree") # tree_height_m)
+      , size = 2.2
+    ) +
+    # ggplot2::scale_color_viridis_c(option = "mako", direction = -1, end = 0.9) +
+    # ggplot2::scale_color_distiller(palette = "YlOrRd") +
+    ggplot2::scale_color_manual(values = "magenta", name = "") +
+    # ggplot2::scale_fill_viridis_c(option = "plasma", name = "CHM (m)") +
+    ggplot2::scale_fill_viridis_c(option = "viridis", end = 0.6, name = "CHM (m)") +
+    ggplot2::facet_wrap(
+      facets = dplyr::vars(dataset_factor_new)
+      , ncol = 3
+    ) +
+    ggplot2::theme_light() +
+    ggplot2::theme(
+      legend.position = "top"
+      # , legend.key = ggplot2::element_blank()
+      , strip.text = ggplot2::element_text(face = "bold", color = "black", margin = ggplot2::margin(t = 4, b = 4))
+      , strip.background = ggplot2::element_rect(fill = "gray88", color = "gray88")
+      # , panel.background = ggplot2::element_rect(fill = NA, color = "black")
+      # , panel.spacing = ggplot2::unit(1,"lines")
+      , panel.grid.major = ggplot2::element_blank()
+      , panel.grid.minor = ggplot2::element_blank()
+      , axis.text = ggplot2::element_blank()
+      , axis.title = ggplot2::element_blank()
+      , axis.ticks = ggplot2::element_blank()
+    ) + 
+    ggplot2::guides(
+      color = ggplot2::guide_legend(override.aes = list(shape = 15, linetype = 0, size = 6, alpha = 1, fill = NA))
+    )
+```
+
+very interesting.
+
+let's add the instance segmentation results instead of just the predicted trees
+
+```{r}
+high_sd_cell_im_temp <-
+  ground_truth_prediction_match_ans %>% # [[1]] %>% dplyr::glimpse()
+  purrr::map(function(pts){
+    cm_temp <-
+      pts %>% 
+      dplyr::filter(match_grp=="commission") %>%
+      sf::st_drop_geometry() %>%
+      dplyr::select(match_grp,pred_geometry) %>%
+      sf::st_set_geometry("pred_geometry") %>%
+      sf::st_set_geometry("geometry") %>% 
+      # ggplot() + geom_sf()
+      sf::st_intersection(high_sd_cell_temp) 
+     
+    pts %>% 
+      dplyr::filter(match_grp %in% c("true positive","omission")) %>%
+      sf::st_set_geometry("ref_geometry") %>%
+      dplyr::select(match_grp,ref_geometry) %>%
+      sf::st_set_geometry("geometry") %>% 
+      # ggplot() + geom_sf()
+      sf::st_intersection(high_sd_cell_temp) %>% 
+      dplyr::bind_rows(cm_temp)
+  }) %>% 
+  purrr::list_rbind(names_to = "dataset_factor") %>% 
+  sf::st_set_geometry("geometry") %>% 
+  dplyr::mutate(
+    dataset_factor = forcats::fct_relevel(dataset_factor, levels(tracking_df$dataset_factor))
+  ) %>% 
+  # sf::st_drop_geometry() %>% dplyr::count(dataset_factor, match_grp) %>%
+  dplyr::arrange(dataset_factor, match_grp) %>% 
+  dataset_factor_relabel_fn()
+  
+# high_sd_cell_im_temp %>% dplyr::glimpse()
+
+
+high_sd_cell_chm_temp %>% 
+  # plt
+  ggplot2::ggplot() +
+    ggplot2::geom_tile(
+      mapping = ggplot2::aes(x=x,y=y,fill=chm)
+      , color = NA
+    ) +
+    ggplot2::geom_sf(
+      data = high_sd_cell_temp
+      , fill = NA, color = "black"
+    ) +
+    # ggplot2::geom_sf(
+    #   data = high_sd_cell_f_trees_temp
+    #   # mapping = ggplot2::aes(color = tree_height_m)
+    #   , color = "gray"
+    #   , size = 3
+    # ) +
+    ggplot2::geom_sf(
+      data = high_sd_cell_im_temp
+      , mapping = ggplot2::aes(color = match_grp)
+      , size = 2.2
+    ) +
+    ggplot2::scale_color_manual(values = pal_match_grp, name = "") +
+    # ggplot2::scale_fill_viridis_c(option = "plasma", name = "CHM (m)") +
+    ggplot2::scale_fill_viridis_c(option = "viridis", end = 0.6, name = "CHM (m)") +
+    # harrypotter::scale_fill_hp(option = "slytherin", begin = 0.15, name = "CHM (m)") +
+    
+    ggplot2::facet_wrap(
+      facets = dplyr::vars(dataset_factor_new)
+      , ncol = 3
+    ) +
+    ggplot2::labs() +
+    ggplot2::theme_light() +
+    ggplot2::theme(
+      legend.position = "top"
+      # , legend.key = ggplot2::element_blank()
+      , strip.text = ggplot2::element_text(face = "bold", color = "black", margin = ggplot2::margin(t = 4, b = 4))
+      , strip.background = ggplot2::element_rect(fill = "gray88", color = "gray88")
+      # , panel.background = ggplot2::element_rect(fill = NA, color = "black")
+      # , panel.spacing = ggplot2::unit(1,"lines")
+      , panel.grid.major = ggplot2::element_blank()
+      , panel.grid.minor = ggplot2::element_blank()
+      , axis.text = ggplot2::element_blank()
+      , axis.title = ggplot2::element_blank()
+      , axis.ticks = ggplot2::element_blank()
+    ) +
+    ggplot2::guides(
+      color = ggplot2::guide_legend(override.aes = list(shape = 15, linetype = 0, size = 6, alpha = 1, fill = NA))
+    )
+```
+
 
 ```{r, warning=FALSE, message=FALSE, echo=FALSE, include=FALSE}
 remove(list = ls()[grep("_temp",ls())])
