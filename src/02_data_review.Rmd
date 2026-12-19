@@ -276,7 +276,7 @@ mapview::mapview(
 mapview::mapview(
   validation_trees
   , zcol = "field_tree_height_m"
-  , col.regions = viridis::plasma(n=100)
+  , col.regions = viridis::viridis(n=100, end = 0.6) # viridis::plasma(n=100)
   , cex = 3
   , layer.name = "field tree ht. (m)"
 )

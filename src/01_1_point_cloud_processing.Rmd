@@ -810,7 +810,10 @@ there’s a CHM
 ```{r}
 # plot to check out the fine-resolution CHM raster
 cloud2trees_ans$chm_rast %>% 
-  terra::plot(col = viridis::plasma(n=100), main = "CHM (m)")
+  terra::plot(
+    col = viridis::viridis(n=100, end = 0.6) # viridis::plasma(n=100)
+    , main = "CHM (m)"
+  )
 ```
 
 let's see some details about the CHM
@@ -915,7 +918,7 @@ crowns_temp <-
 crowns_temp %>% 
   sf::st_transform(terra::crs(rgb_rast)) %>% 
   terra::vect() %>% 
-  terra::plot(col = NA, border = "cyan", add = T, lwd = 1)
+  terra::plot(col = NA, border = "magenta", add = T, lwd = 1)
 ```
 
 looks good
@@ -932,13 +935,16 @@ cloud2trees_ans$chm_rast %>%
       terra::vect()
     , mask = T
   ) %>% 
-  terra::plot(col = viridis::plasma(n=100), alpha = 0.9, main = "CHM (m)", axes = F)
+  terra::plot(
+    col = viridis::viridis(n=100, end = 0.6) # viridis::plasma(n=100)
+    , alpha = 0.9, main = "CHM (m)", axes = F
+  )
 # add crowns
 # add to plot
 crowns_temp %>% 
   sf::st_transform(terra::crs(cloud2trees_ans$chm_rast)) %>% 
   terra::vect() %>% 
-  terra::plot(col = NA, border = "cyan", add = T, lwd = 1)
+  terra::plot(col = NA, border = "magenta", add = T, lwd = 1)
 ```
 
 interesting
