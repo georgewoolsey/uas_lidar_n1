@@ -683,6 +683,103 @@ dta_temp %>%
 
 the commission error (percentage shown in the gray bar) is highest for the intermediate trees which suggests we could potentially improve our ITD window function to decrease the number of trees detected in this middle height range. However, going back to the detection rate above, this same height range also had the lowest detection rate which would suggest we increase the number of trees identified in this height range. This conflict suggests that the trees in this height range are likely difficult to detect for the study area using the data and ITD methods used in this study. For example, they may be subordinate to directly adjacent taller trees with the crowns interlocking, so they are often grouped with the taller tree during the CHM-based ITD.
 
+```{r, eval=F, fig.height=9.5, fig.width=10}
+xxxx
+# 10 cm DBH, a common regional forest inventory breakpoint for describing merchantable and sub-merchantable forest densities
+ostory_dbh <- 10 # = ~ 4 inches *2.54
+# plt
+dta_temp <- 
+  ground_truth_prediction_match_ans %>%
+  purrr::list_rbind(names_to = "dataset_factor") %>%
+  dplyr::mutate(
+    dataset_factor = ordered(dataset_factor, levels(tracking_df$dataset_factor))
+  ) %>% 
+  sf::st_drop_geometry() %>% 
+  dplyr::filter(match_grp %in% c("true positive","omission")) %>% 
+  # dplyr::glimpse()
+  # metric cuts/bins
+  dplyr::mutate(
+    tree_dbh_cm_bin = 
+      cut(ref_dbh_cm, breaks = c(0,ostory_dbh,ceiling(max(validation_trees$field_dbh_cm))), right = F) %>% 
+      # ggplot2::cut_width(ref_dbh_cm, width = ostory_dbh, boundary = 0, closed = "left")
+      make_bins_pretty(suffix = " cm") %>%
+      forcats::fct_relabel(~ stringr::str_replace(.x, "^0-", paste0(floor(min(validation_trees$field_dbh_cm)),"-")) )
+    , is_detected = match_grp %in% c("true positive")
+    , is_detected = as.numeric(is_detected)
+  ) %>% 
+  dplyr::count(dataset_factor, match_grp, tree_dbh_cm_bin) %>% 
+  dplyr::group_by(dataset_factor, tree_dbh_cm_bin) %>% 
+  dplyr::mutate(pct = n/sum(n,na.rm = T)) %>% 
+  dplyr::ungroup() %>% 
+  dplyr::mutate(
+    lab = ifelse(
+      pct>0.095
+      , paste0(
+        scales::percent(pct,accuracy=1) 
+        ,"\n("
+        , scales::comma(n,accuracy=1) 
+        , ")"
+      )
+      , ""
+    )
+  ) %>% 
+  dplyr::ungroup()
+  
+dta_temp %>% 
+  dataset_factor_relabel_fn() %>% 
+  # dplyr::glimpse()
+  ggplot2::ggplot(
+    mapping = ggplot2::aes(y = pct, x = tree_dbh_cm_bin)
+  ) +
+  ggplot2::geom_col(
+    mapping = ggplot2::aes(fill = match_grp)
+    , width = 0.55
+    , color = NA, alpha = 0.9
+  ) +
+  ggplot2::geom_text(
+    mapping = ggplot2::aes(label = lab, group = match_grp, fontface = "bold", color = match_grp)
+    # , color = "black"
+    , size = 3
+    , position = ggplot2::position_stack(vjust = 0.5)
+  ) +
+  ggplot2::scale_fill_manual(values = pal_match_grp) +
+  ggplot2::scale_color_manual(values = c("white","black"), guide = "none") +
+  ggplot2::scale_x_discrete(drop = F) +
+  ggplot2::scale_y_continuous(
+    breaks = seq(0,1,by=0.2)
+    , labels = scales::percent
+    , expand = ggplot2::expansion(mult = c(0,0.02))
+  ) +
+  ggplot2::facet_wrap(
+    facets = dplyr::vars(dataset_factor)
+    # , rows = dplyr::vars(trtmnt_block)
+    , ncol = 3
+    , axes = "all"
+    # , switch = "y"
+  ) +
+  ggplot2::labs(
+    x = "reference tree DBH class"
+    , y = "", fill = ""
+    , subtitle = "Recall by reference tree DBH bin"
+  ) +
+  ggplot2::theme_light()+
+  ggplot2::theme(
+    legend.position = "top"
+    , strip.text = ggplot2::element_text(size = 10, color = "black", face = "bold")
+    , axis.text.x = ggplot2::element_text(size = 8.5, angle = 0, face = "bold")
+    , axis.text.y = ggplot2::element_blank()
+    , axis.ticks.y = ggplot2::element_blank()
+    , panel.grid.major.x = ggplot2::element_blank()
+    , panel.grid.minor.x = ggplot2::element_blank()
+    , plot.subtitle = ggplot2::element_blank()
+  )
+```
+
+```{r, include=F, eval=F, results=F}
+ggplot2::ggsave("../data/det_acc_by_dbh_bin.jpg", height = 11, width = 8.3)
+```
+
+
 ## Quantification Accuracy Results{#quant_acc}
 
 let's table the tree-level aggregated measurement error

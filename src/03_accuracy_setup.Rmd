@@ -1160,14 +1160,14 @@ cell_cnt_sf_temp %>%
     )
 ```
 
-now, we'll focus on a single cell (`r cell_res_temp` m resolution; `r round(cell_res_temp^2,1)` m^^2) with lots of variation in the number of trees across flights and check out the CHM and predicted and reference tree point locations
+now, we'll focus on a single cell (`r cell_res_temp` m resolution; `r round(cell_res_temp^2)` m^^2) with lots of variation in the number of trees across flights and check out the CHM and predicted and reference tree point locations
 
 ```{r, fig.height=10.2, fig.width=10}
 # focus on a single cell with lots of variation in the number of trees across flights
 high_sd_cell_temp <- 
   cell_cnt_sf_temp %>% 
   dplyr::arrange(desc(tree_count_sd)) %>% 
-  dplyr::slice(2)
+  dplyr::slice(1)
 # high_sd_cell_temp %>% sf::st_area() %>% as.numeric()
 
 high_sd_cell_trees_temp <- 
@@ -1336,22 +1336,16 @@ high_sd_cell_im_temp <-
   # sf::st_drop_geometry() %>% dplyr::count(dataset_factor, match_grp) %>%
   dplyr::arrange(dataset_factor, match_grp) %>% 
   dataset_factor_relabel_fn() %>% 
-  dplyr::group_by(dataset_factor) %>% 
-  dplyr::mutate(
-    , ref_trees = sum(ifelse(
-      match_grp %in% c("true positive","omission")
-      , 1
-      , 0
-    ))
-    , pred_trees = sum(ifelse(
-      match_grp %in% c("true positive","commission")
-      , 1
-      , 0
-    ))
+  dplyr::left_join(
+    high_sd_cell_trees_temp %>% 
+      sf::st_drop_geometry() %>% 
+      dplyr::count(dataset_factor) %>% 
+      dplyr::rename(pred_trees = n) %>% 
+      dplyr::mutate(dataset_factor=as.character(dataset_factor))
   ) %>% 
-  dplyr::ungroup() %>% 
   dplyr::mutate(
-    dataset_factor_new = 
+    ref_trees = high_sd_cell_f_trees_temp %>% nrow()
+    , dataset_factor_new = 
       dataset_factor %>% 
       as.character() %>% 
       stringr::str_c(
@@ -1475,7 +1469,7 @@ p1_temp <- r1_temp %>%
       data = high_sd_cell_temp
       , fill = NA, color = "black"
     ) +
-    ggplot2::scale_fill_viridis_c(option = "viridis", end = 0.6, name = "CHM (m)") +
+    ggplot2::scale_fill_viridis_c(option = "viridis", end = 0.6, name = "ref.\nCHM (m)") +
     ggplot2::facet_wrap(
       facets = dplyr::vars(dataset_factor)
       , nrow = 3
@@ -1531,7 +1525,7 @@ p2_temp <- r2_temp %>%
         , ceiling(max(abs(range(r2_temp$chm))))
         # , length.out = 100
       )
-      , name = "difference"
+      , name = "difference\n>0 ref. higher\n<0 ref. lower"
     ) +
     ggplot2::facet_wrap(
       facets = dplyr::vars(dataset_factor)
@@ -1560,6 +1554,90 @@ patchwork::wrap_plots(c(p1_temp,patchwork::plot_spacer(),p2_temp), widths = c(0.
 ggplot2::ggsave(filename = "../data/chm_diff_zoom.jpg", width = 10, height = 10.2)
 ```
 
+the slight variations in the CHM raster cell heights in combination with slight differences in cell coverage lead to variations in the resulting tree detections across the flights tested
+
+lastly, let's look at this same area on the RGB orthomosaic
+
+```{r, fig.height=10.2, fig.width=10}
+rgb_rast_temp <- terra::rast(rgb_rast_fnm)
+# crop
+rgb_rast_temp <- 
+  terra::rast(rgb_rast_fnm) %>% 
+  # keep only rgb bands
+  terra::subset(c(1,2,3)) %>% 
+  terra::crop(
+    high_sd_cell_temp %>% 
+      sf::st_union() %>% 
+      sf::st_bbox() %>% 
+      sf::st_as_sfc() %>% 
+      sf::st_buffer(0.5) %>% 
+      sf::st_transform(terra::crs(rgb_rast_temp)) %>% 
+      terra::vect()
+  )
+# convert raster to a data frame and create hex colors
+# ?grDevices::rgb
+rgb_df_temp <-
+  rgb_rast_temp %>% 
+  terra::as.data.frame(xy = TRUE) %>%
+  dplyr::rename(
+    red = 3, green = 4, blue = 5
+  ) %>%
+  dplyr::mutate(
+    # rows that have missing color data
+    is_missing = is.na(red) | is.na(green) | is.na(blue)
+    # hex using 0s for NAs to avoid grDevices::rgb error
+    , hex_col = grDevices::rgb(
+      ifelse(is_missing, 0, red)
+      , ifelse(is_missing, 0, green)
+      , ifelse(is_missing, 0, blue)
+      , maxColorValue = 255
+    )
+    # back to NA
+    , hex_col = ifelse(is_missing, as.character(NA), hex_col)
+  ) %>%
+  dplyr::select(-c(is_missing))
+# rgb_df_temp
+# plt
+ggplot2::ggplot() +
+  # add rgb base map
+  ggplot2::geom_tile(data = rgb_df_temp, mapping = ggplot2::aes(x = x, y = y, fill = hex_col), color = NA) +
+  # use identity scale so the hex codes are used directly
+  ggplot2::scale_fill_identity(na.value = "transparent") + # !!! don't take this out or RGB plot will kill your computer
+  # overlay trees
+  ggplot2::geom_sf(
+    data = high_sd_cell_trees_temp
+    , mapping = ggplot2::aes(color = "predicted tree") # tree_height_m)
+    , size = 2.2
+    , inherit.aes = F
+  ) +
+  ggplot2::scale_color_manual(values = "magenta", name = "") +
+  ggplot2::facet_wrap(
+    facets = dplyr::vars(dataset_factor_new)
+    , ncol = 3
+  ) +
+  ggplot2::coord_sf(expand = F) +
+  ggplot2::labs(subtitle = "") +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.position = "top"
+    , legend.title = ggplot2::element_blank()
+    , legend.key = ggplot2::element_blank()
+    , strip.text = ggplot2::element_text(face = "bold", color = "black", margin = ggplot2::margin(t = 4, b = 4))
+    , strip.background = ggplot2::element_rect(fill = "gray88", color = "gray88")
+    # , panel.background = ggplot2::element_rect(fill = NA, color = "black")
+    # , panel.spacing = ggplot2::unit(1,"lines")
+    , panel.grid.major = ggplot2::element_blank()
+    , panel.grid.minor = ggplot2::element_blank()
+    , axis.text = ggplot2::element_blank()
+    , axis.title = ggplot2::element_blank()
+    , axis.ticks = ggplot2::element_blank()
+  ) +
+  ggplot2::guides(
+    color = ggplot2::guide_legend(override.aes = list(shape = 15, linetype = 0, size = 6, alpha = 1, fill = NA))
+    , fill = "none"
+  )
+ggplot2::ggsave(filename = "../data/rgb_pred_zoom.jpg", width = 10, height = 10.2)
+```
 
 ```{r, warning=FALSE, message=FALSE, echo=FALSE, include=FALSE}
 remove(list = ls()[grep("_temp",ls())])

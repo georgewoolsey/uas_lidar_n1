@@ -220,8 +220,14 @@ ggplot2::ggplot() +
     , lwd = 1.1
     , alpha = 0
   ) + 
-  ggplot2::scale_color_manual(values = c(viridis::turbo(n=length(las_ctg_list_temp),end=0.7),"brown","black")) + 
-  ggplot2::scale_fill_manual(values = c(viridis::turbo(n=length(las_ctg_list_temp),end=0.7),"brown","black")) + 
+  ggplot2::scale_color_manual(values = c(
+    viridis::turbo(n=length(las_ctg_list_temp),end = 0.93, direction = -1, alpha = 0.7)
+    ,"brown","black")
+  ) + 
+  ggplot2::scale_fill_manual(values = c(
+    viridis::turbo(n=length(las_ctg_list_temp),end = 0.93, direction = -1, alpha = 0.7)
+    ,"brown","black")
+  ) + 
   ggplot2::labs(fill="",color="", subtitle = "raw point cloud data extent and shared overlap") + 
   ggplot2::theme_void() + 
   ggplot2::guides(
