@@ -1296,6 +1296,10 @@ high_sd_cell_chm_temp %>%
     ggplot2::guides(
       color = ggplot2::guide_legend(override.aes = list(shape = 15, linetype = 0, size = 6, alpha = 1, fill = NA))
     )
+```
+
+
+```{r, include = F, eval = T}
 ggplot2::ggsave(filename = "../data/chm_pred_zoom.jpg", width = 10, height = 10.2)
 ```
 
@@ -1421,6 +1425,9 @@ high_sd_cell_chm_temp %>%
     ggplot2::guides(
       color = ggplot2::guide_legend(override.aes = list(shape = 15, linetype = 0, size = 6, alpha = 1, fill = NA))
     )
+```
+
+```{r, include = F, eval = T}
 ggplot2::ggsave(filename = "../data/chm_im_zoom.jpg", width = 10, height = 10.2)
 ```
 
@@ -1551,6 +1558,9 @@ p2_temp <- r2_temp %>%
     )
 
 patchwork::wrap_plots(c(p1_temp,patchwork::plot_spacer(),p2_temp), widths = c(0.5,0.01,1))
+```
+
+```{r, include = F, eval = T}
 ggplot2::ggsave(filename = "../data/chm_diff_zoom.jpg", width = 10, height = 10.2)
 ```
 
@@ -1636,6 +1646,9 @@ ggplot2::ggplot() +
     color = ggplot2::guide_legend(override.aes = list(shape = 15, linetype = 0, size = 6, alpha = 1, fill = NA))
     , fill = "none"
   )
+```
+
+```{r, include = F, eval = T}
 ggplot2::ggsave(filename = "../data/rgb_pred_zoom.jpg", width = 10, height = 10.2)
 ```
 

@@ -232,7 +232,7 @@ chm_summ_temp %>%
 
 ```
 
-to better understand why flight configuration might shift CHM-based tree detection, let's check out the proportion of the study area with non-NA CHM cells. These are cells in the `r terra::res(chm_rast[[1]])[1]` m grid containing at least one lidar return above the `r chm_rast %>% purrr::map(~terra::minmax(.x)[1]) %>% unlist() %>% min() %>% scales::comma(accuracy = 0.01)` m minimum height threshold (representing "tree" height). We also check out the number of unique contiguous patches in each raster, representing connected groups of non-NA cells surrounded by NA cells. In theory, higher point densities should increase non-NA cell coverage as more `r terra::res(chm_rast[[1]])[1]` m cells are likely to capture at least one point return, whereas lower point densities would likely leave more NA cell gaps. When there is higher non-NA CHM cell coverage, patch counts should decline as cells combine into fewer, larger patches. Conversely, as NA cells increase and break up CHM continuity, patch counts should rise.
+to better understand why flight configuration might shift CHM-based tree detection, let's check out the proportion of the study area with non-NA CHM cells. These are cells in the `r terra::res(chm_rast[[1]])[1]` m grid containing at least one lidar return above the `r chm_rast %>% purrr::map(~terra::minmax(.x)[1]) %>% unlist() %>% min() %>% scales::comma(accuracy = 0.01)` m minimum height threshold (representing "tree" height). we'll also check out the number of unique contiguous patches in each flight CHM, where patches represent connected groups of non-NA cells surrounded by NA cells. In theory, higher point densities should increase non-NA cell coverage as more `r terra::res(chm_rast[[1]])[1]` m cells are likely to include at least one point return, whereas lower point densities would likely leave more NA cell gaps. When there is higher non-NA CHM cell coverage, patch counts should decline as cells combine into fewer, larger patches. Conversely, as NA cells increase and break up CHM continuity, patch counts should rise.
 
 ```{r}
 chm_summ_summ_temp %>% 
@@ -298,7 +298,7 @@ ggplot2::ggplot(
   ggplot2::geom_text(
     mapping = ggplot2::aes(label = value_lab, fontface = "bold")
     , color = "black"
-    , size = 2.5
+    , size = 3
     # , nudge_x = 0.006
     , hjust = 0, vjust = -1
     # , hjust = -0.4
@@ -319,15 +319,86 @@ ggplot2::ggplot(
     , axis.text.x = element_blank()
     , axis.title.x = element_blank()
     , axis.ticks.x = element_blank()
-    , axis.text.y = ggplot2::element_text(size = 8, face = "bold")
-    , strip.text = ggplot2::element_text(size = 9, color = "black", face = "bold")
+    , axis.text.y = ggplot2::element_text(size = 9, face = "bold")
+    , strip.text = ggplot2::element_text(size = 10, color = "black", face = "bold")
     , panel.grid.major.x = element_blank()
     , panel.grid.minor.x = element_blank()
   )
-
 ```
 
+```{r, include = F, eval = T}
+# ptcld_time_test %>% dplyr::glimpse()
+ggplot2::ggsave("../data/chm_horz_comp.jpg", height = 7, width = 9)
+```
 
+that is what we expected, let's table that
+
+```{r}
+chm_summ_summ_temp %>% 
+  tidyr::pivot_wider(names_from = metric, values_from = value) %>% 
+  dplyr::rename_with(
+    ~tolower(.x) %>% 
+      base::make.names() %>% 
+      stringr::str_remove_all("^\\.+|\\.+$") %>% 
+      tolower()
+  ) %>% 
+  dplyr::mutate(
+    pct_na = nas/ncells
+    , pct_non_na = notna/ncells
+    , range = paste0(
+        scales::comma(min, accuracy = 0.1)
+        ,"-"
+        , scales::comma(max, accuracy = 0.1)
+      )
+  ) %>% 
+  dplyr::select(
+    dataset_factor
+    , x1st.qu, median, x3rd.qu, range
+    ,pct_na,pct_non_na,npatches
+  ) %>%
+  dplyr::mutate(
+    dplyr::across(
+      .cols = dplyr::starts_with("pct_")
+      , ~ scales::percent(.x,accuracy=0.1)
+    )
+    , npatches = scales::comma(npatches,accuracy=1)
+    , dplyr::across(
+      .cols = dplyr::where(is.numeric)
+      , ~ scales::comma(.x,accuracy=.1)
+    )
+    , dataset_factor = as.character(dataset_factor)
+  ) %>% 
+  dplyr::left_join(
+  tracking_df %>% 
+    dplyr::select(dataset_factor,dplyr::starts_with("flight_")) %>% 
+    dataset_factor_relabel_fn()
+  ) %>% 
+  dplyr::select(-dataset_factor) %>% 
+  dplyr::relocate(dplyr::starts_with("flight_")) %>% 
+  # dplyr::glimpse()
+  kableExtra::kbl(
+    caption = "CHM cell vertical distributions and horizontal coverage"
+    , col.names = c(
+      "altitude (m)", "speed (m sec<sup>-1</sup>)"
+      , "25th<br/>percentile", "median", "75th<br/>percentile", "range"
+      , "NA cells (%)", "non-NA cells (%)", "# patches"
+    )
+    , escape = F
+  ) %>% 
+  kableExtra::kable_styling(font_size = 12) %>% 
+  kableExtra::add_header_above(
+    c(
+      " "=2
+      , "CHM height (m)<br/>cell summary statistics" = 4
+      , "CHM horizontal cell<br/>coverage measures" = 3
+    )
+    , escape = F
+  ) %>% 
+  kableExtra::column_spec(c(2,6,9), border_right = TRUE, include_thead = TRUE) %>% 
+  kableExtra::collapse_rows(columns = 1, valign = "top")  %>% 
+  kableExtra::scroll_box(width = "100%")
+
+```
 
 what about the DTMs?
 
