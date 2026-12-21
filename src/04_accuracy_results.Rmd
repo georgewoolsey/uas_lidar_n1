@@ -423,7 +423,8 @@ dta_temp %>%
     , position = ggplot2::position_stack(vjust = 0.5)
   ) +
   ggplot2::scale_fill_manual(values = pal_match_grp) +
-  ggplot2::scale_color_manual(values = c("white","black"), guide = "none") +
+  # ggplot2::scale_color_manual(values = c("white","black"), guide = "none") +
+  ggplot2::scale_color_manual(values = c("black","black"), guide = "none") +
   ggplot2::scale_x_discrete(drop = F) +
   ggplot2::scale_y_continuous(
     breaks = seq(0,1,by=0.2)
@@ -454,11 +455,178 @@ dta_temp %>%
 
 the trend of increasing detection rate with tree height demonstrated with this data aligns well with prior work using aerial point cloud data for single-tree forest inventories
 
-let's check this for merchantable versus sub-merchantable trees. we'll use 10 cm (`r scales::comma(10/2.54,accuracy=0.1,suffix = " in")`) DBH as a threshold for classifying merchantable and sub-merchantable since it is a common value used in regional forest inventories.
+let's check this for merchantable versus sub-merchantable trees. we'll use 5 inches (`r scales::comma(5*2.54,accuracy=0.1,suffix = " cm")`) DBH as a threshold for classifying merchantable and sub-merchantable since it is a common value used in regional forest inventories.
+
+first, we'll get some insight into the size distribution of merchantable versus sub-merchantable in the data and how the predicted trees in these two categories varied across the tested flights
+
+```{r}
+# (5*2.54) cm DBH, a common regional forest inventory breakpoint for describing merchantable and sub-merchantable forest densities
+ostory_dbh <- 5*2.54 # = ~ 5 inches *2.54
+# summarize the field data
+validation_trees_merch_summ <- 
+  validation_trees %>% 
+  sf::st_drop_geometry() %>% 
+  dplyr::rename(
+    tree_height_m = field_tree_height_m
+    , dbh_cm = field_dbh_cm
+  ) %>% 
+  dplyr::select(tree_height_m, dbh_cm) %>% 
+  dplyr::mutate(
+    tree_dbh_cm_bin = 
+      cut(dbh_cm, breaks = c(0,ostory_dbh,ceiling(max(validation_trees$field_dbh_cm))), right = F) %>% 
+      # ggplot2::cut_width(ref_dbh_cm, width = ostory_dbh, boundary = 0, closed = "left")
+      make_bins_pretty(suffix = " cm") %>%
+      forcats::fct_relabel(~ stringr::str_replace(.x, "^0-", paste0(floor(min(validation_trees$field_dbh_cm)),"-")) )
+    , is_merchantable = dbh_cm>=ostory_dbh
+  ) %>% 
+  dplyr::select(is_merchantable, tree_dbh_cm_bin, tree_height_m, dbh_cm) %>% 
+  dplyr::group_by(is_merchantable, tree_dbh_cm_bin) %>% 
+  dplyr::summarise(
+    dplyr::across(
+      dplyr::where(is.numeric)
+      , .fns = list(
+        mean = ~mean(.x,na.rm=T)
+        , sd = ~sd(.x,na.rm=T)
+        # , q10 = ~quantile(.x,na.rm=T,probs=0.1)
+        , median = ~quantile(.x,na.rm=T,probs=0.5)
+        # , q90 = ~quantile(.x,na.rm=T,probs=0.9)
+        # , min = ~min(.x,na.rm=T)
+        # , max = ~max(.x,na.rm=T)
+        , range = ~paste0(
+          scales::comma(min(.x,na.rm=T), accuracy = 0.1)
+          ,"-"
+          , scales::comma(max(.x,na.rm=T), accuracy = 0.1)
+        )
+      )
+    )
+    , n = dplyr::n()
+  ) %>% 
+  dplyr::ungroup() %>% 
+  dplyr::relocate(tree_dbh_cm_bin,n) 
+# table it
+validation_trees_merch_summ %>% 
+  # dplyr::glimpse()
+  dplyr::mutate(
+    n = scales::comma(n,accuracy=1)
+    , dplyr::across(
+      dplyr::where(is.numeric)
+      , ~scales::comma(.x,accuracy=0.1)
+    )
+  ) %>% 
+  dplyr::select(-is_merchantable) %>% 
+  # ncol()
+  kableExtra::kbl(
+    caption = "height and diameter distributions of field-measured trees<br />by merchantability status"
+    , col.names = c(
+      "size class","# trees"
+      , rep(c("Mean","Std Dev","Median","Range"), times = 2)
+    )
+    , escape = F
+  ) %>% 
+  kableExtra::kable_styling(font_size = 12) %>% 
+  kableExtra::add_header_above(
+    c(
+      " "=2
+      , "Height (m)" = 4
+      , "DBH (cm)" = 4
+    )
+    , escape = F
+  ) %>% 
+  kableExtra::column_spec(seq(2,10,by=4), border_right = TRUE, include_thead = TRUE) %>% 
+  kableExtra::collapse_rows(columns = 1, valign = "top")  %>% 
+  kableExtra::scroll_box(width = "100%")
+```
+
+how does the proportion of merchantable and sub-merchantable predicted trees vary across the different flights?
+
+```{r}
+predicted_trees %>% 
+  purrr::map(
+    \(df)
+    sf::st_drop_geometry(df) %>% 
+      dplyr::select(tree_height_m, dbh_cm) %>% 
+      dplyr::mutate(
+        tree_dbh_cm_bin = 
+          cut(dbh_cm, breaks = c(0,ostory_dbh,ceiling(max(validation_trees$field_dbh_cm))), right = F) %>% 
+          # ggplot2::cut_width(ref_dbh_cm, width = ostory_dbh, boundary = 0, closed = "left")
+          make_bins_pretty(suffix = " cm") %>%
+          forcats::fct_relabel(~ stringr::str_replace(.x, "^0-", paste0(floor(min(validation_trees$field_dbh_cm)),"-")) )
+        , is_merchantable = dbh_cm>=ostory_dbh
+      ) %>% 
+      dplyr::select(is_merchantable, tree_dbh_cm_bin, tree_height_m, dbh_cm) %>% 
+      dplyr::group_by(is_merchantable, tree_dbh_cm_bin) %>% 
+      dplyr::summarise(
+        dplyr::across(
+          dplyr::where(is.numeric)
+          , .fns = list(
+            mean = ~mean(.x,na.rm=T)
+            , sd = ~sd(.x,na.rm=T)
+            # , q10 = ~quantile(.x,na.rm=T,probs=0.1)
+            , median = ~quantile(.x,na.rm=T,probs=0.5)
+            # , q90 = ~quantile(.x,na.rm=T,probs=0.9)
+            # , min = ~min(.x,na.rm=T)
+            # , max = ~max(.x,na.rm=T)
+            , range = ~paste0(
+              scales::comma(min(.x,na.rm=T), accuracy = 0.1)
+              ,"-"
+              , scales::comma(max(.x,na.rm=T), accuracy = 0.1)
+            )
+          )
+        )
+        , n = dplyr::n()
+      ) %>% 
+      dplyr::ungroup() %>% 
+      dplyr::mutate(pct = n/sum(n)) %>% 
+      dplyr::relocate(tree_dbh_cm_bin,n,pct)   
+  ) %>% 
+  purrr::list_rbind(names_to = "dataset_factor") %>% 
+  dplyr::left_join(
+    tracking_df %>% 
+    dplyr::select(dataset_factor,dplyr::starts_with("flight_"))
+  ) %>% 
+  dplyr::mutate(
+    dataset_factor = ordered(dataset_factor, levels(tracking_df$dataset_factor))
+  ) %>% 
+  dataset_factor_relabel_fn() %>% 
+  # dplyr::glimpse()
+  dplyr::mutate(
+    lab = paste0(
+      scales::comma(n, accuracy = 1)
+      , "<br />("
+      , scales::percent(pct, accuracy = 0.1)
+      , ")"
+    )
+    # , is_merchantable = ifelse(is_merchantable,"sub-merchantable","merchantable")
+  ) %>% 
+  dplyr::select(
+    is_merchantable
+    , dplyr::starts_with("flight_")
+    # , n, pct
+    , lab
+  ) %>% 
+  tidyr::pivot_wider(names_from = is_merchantable, values_from = lab) %>% 
+  kableExtra::kbl(
+    caption = "predicted tree counts<br />by merchantability status"
+    , col.names = c(
+      "altitude (m)", "speed (m sec<sup>-1</sup>)"
+      , "sub-merchantable"
+      , "merchantable"
+    )
+    , escape = F
+    # , digits = 2
+  ) %>% 
+  kableExtra::kable_styling() %>% 
+  kableExtra::add_header_above(c(
+    " "=2
+    , "predicted trees" = 2
+  )) %>% 
+  kableExtra::column_spec(c(2,4), border_right = TRUE, include_thead = TRUE) %>% 
+  kableExtra::collapse_rows(columns = c(1:2), valign = "top")
+```
+
+now we'll plot the trend in recall (i.e., detection rate) by merchantability status
 
 ```{r, fig.height=9.5, fig.width=10}
-# 10 cm DBH, a common regional forest inventory breakpoint for describing merchantable and sub-merchantable forest densities
-ostory_dbh <- 10 # = ~ 4 inches *2.54
 # plt
 dta_temp <- 
   ground_truth_prediction_match_ans %>%
@@ -515,7 +683,8 @@ dta_temp %>%
     , position = ggplot2::position_stack(vjust = 0.5)
   ) +
   ggplot2::scale_fill_manual(values = pal_match_grp) +
-  ggplot2::scale_color_manual(values = c("white","black"), guide = "none") +
+  # ggplot2::scale_color_manual(values = c("white","black"), guide = "none") +
+  ggplot2::scale_color_manual(values = c("black","black"), guide = "none") +
   ggplot2::scale_x_discrete(drop = F) +
   ggplot2::scale_y_continuous(
     breaks = seq(0,1,by=0.2)
@@ -682,103 +851,6 @@ dta_temp %>%
 ```
 
 the commission error (percentage shown in the gray bar) is highest for the intermediate trees which suggests we could potentially improve our ITD window function to decrease the number of trees detected in this middle height range. However, going back to the detection rate above, this same height range also had the lowest detection rate which would suggest we increase the number of trees identified in this height range. This conflict suggests that the trees in this height range are likely difficult to detect for the study area using the data and ITD methods used in this study. For example, they may be subordinate to directly adjacent taller trees with the crowns interlocking, so they are often grouped with the taller tree during the CHM-based ITD.
-
-```{r, eval=F, fig.height=9.5, fig.width=10}
-xxxx
-# 10 cm DBH, a common regional forest inventory breakpoint for describing merchantable and sub-merchantable forest densities
-ostory_dbh <- 10 # = ~ 4 inches *2.54
-# plt
-dta_temp <- 
-  ground_truth_prediction_match_ans %>%
-  purrr::list_rbind(names_to = "dataset_factor") %>%
-  dplyr::mutate(
-    dataset_factor = ordered(dataset_factor, levels(tracking_df$dataset_factor))
-  ) %>% 
-  sf::st_drop_geometry() %>% 
-  dplyr::filter(match_grp %in% c("true positive","omission")) %>% 
-  # dplyr::glimpse()
-  # metric cuts/bins
-  dplyr::mutate(
-    tree_dbh_cm_bin = 
-      cut(ref_dbh_cm, breaks = c(0,ostory_dbh,ceiling(max(validation_trees$field_dbh_cm))), right = F) %>% 
-      # ggplot2::cut_width(ref_dbh_cm, width = ostory_dbh, boundary = 0, closed = "left")
-      make_bins_pretty(suffix = " cm") %>%
-      forcats::fct_relabel(~ stringr::str_replace(.x, "^0-", paste0(floor(min(validation_trees$field_dbh_cm)),"-")) )
-    , is_detected = match_grp %in% c("true positive")
-    , is_detected = as.numeric(is_detected)
-  ) %>% 
-  dplyr::count(dataset_factor, match_grp, tree_dbh_cm_bin) %>% 
-  dplyr::group_by(dataset_factor, tree_dbh_cm_bin) %>% 
-  dplyr::mutate(pct = n/sum(n,na.rm = T)) %>% 
-  dplyr::ungroup() %>% 
-  dplyr::mutate(
-    lab = ifelse(
-      pct>0.095
-      , paste0(
-        scales::percent(pct,accuracy=1) 
-        ,"\n("
-        , scales::comma(n,accuracy=1) 
-        , ")"
-      )
-      , ""
-    )
-  ) %>% 
-  dplyr::ungroup()
-  
-dta_temp %>% 
-  dataset_factor_relabel_fn() %>% 
-  # dplyr::glimpse()
-  ggplot2::ggplot(
-    mapping = ggplot2::aes(y = pct, x = tree_dbh_cm_bin)
-  ) +
-  ggplot2::geom_col(
-    mapping = ggplot2::aes(fill = match_grp)
-    , width = 0.55
-    , color = NA, alpha = 0.9
-  ) +
-  ggplot2::geom_text(
-    mapping = ggplot2::aes(label = lab, group = match_grp, fontface = "bold", color = match_grp)
-    # , color = "black"
-    , size = 3
-    , position = ggplot2::position_stack(vjust = 0.5)
-  ) +
-  ggplot2::scale_fill_manual(values = pal_match_grp) +
-  ggplot2::scale_color_manual(values = c("white","black"), guide = "none") +
-  ggplot2::scale_x_discrete(drop = F) +
-  ggplot2::scale_y_continuous(
-    breaks = seq(0,1,by=0.2)
-    , labels = scales::percent
-    , expand = ggplot2::expansion(mult = c(0,0.02))
-  ) +
-  ggplot2::facet_wrap(
-    facets = dplyr::vars(dataset_factor)
-    # , rows = dplyr::vars(trtmnt_block)
-    , ncol = 3
-    , axes = "all"
-    # , switch = "y"
-  ) +
-  ggplot2::labs(
-    x = "reference tree DBH class"
-    , y = "", fill = ""
-    , subtitle = "Recall by reference tree DBH bin"
-  ) +
-  ggplot2::theme_light()+
-  ggplot2::theme(
-    legend.position = "top"
-    , strip.text = ggplot2::element_text(size = 10, color = "black", face = "bold")
-    , axis.text.x = ggplot2::element_text(size = 8.5, angle = 0, face = "bold")
-    , axis.text.y = ggplot2::element_blank()
-    , axis.ticks.y = ggplot2::element_blank()
-    , panel.grid.major.x = ggplot2::element_blank()
-    , panel.grid.minor.x = ggplot2::element_blank()
-    , plot.subtitle = ggplot2::element_blank()
-  )
-```
-
-```{r, include=F, eval=F, results=F}
-ggplot2::ggsave("../data/det_acc_by_dbh_bin.jpg", height = 11, width = 8.3)
-```
-
 
 ## Quantification Accuracy Results{#quant_acc}
 
@@ -1264,12 +1336,13 @@ spacer_temp <- patchwork::plot_spacer() +
   ggplot2::theme(legend.position = "bottom")
 ```
 
-
 ```{r, warning=FALSE, message=FALSE, echo=FALSE, include=FALSE}
 ggplot2::ggsave("../data/dists_pred_v_ref.jpg", height = 11, width = 8.3)
 remove(list = ls()[grep("_temp",ls())])
 gc()
 ```
+
+eh, we might just have to scrap that figure and use a table instead
 
 let's dive deeper on the tree-level DBH accuracies. recall that over the entire range of tree sizes we found DBH RMSE values of ~`r agg_ground_truth_match_ans %>% dplyr::pull(diff_dbh_cm_rmse) %>% median() %>% scales::comma(accuracy = 0.1, suffix = " cm")`, ME of ~`r agg_ground_truth_match_ans %>% dplyr::pull(diff_dbh_cm_mean) %>% median() %>% scales::comma(accuracy = 0.1, suffix = " cm")`, with DBH MAPE of `r agg_ground_truth_match_ans %>% dplyr::pull(pct_diff_dbh_cm_mape) %>% median() %>% scales::percent(accuracy = 0.1)`. We also noticed that inaccuracies in DBH for small trees "pulled up" the linear regression fit line of predicted DBH on reference field DBH which diverged above the line of equality for stems of approximately <10 cm DBH.
 
@@ -1910,7 +1983,7 @@ agg_ground_truth_match_ans %>%
   ) %>% 
   kableExtra::column_spec( c(2,seq(4,10,by=3) ), border_right = TRUE, include_thead = TRUE) %>% 
   kableExtra::collapse_rows(columns = c(1), valign = "top") %>% 
-  kableExtra::scroll_box(height = "100%")
+  kableExtra::scroll_box(height = "100%",width = "100%")
 ```
 
 let's plot the percent difference in BA and TPH by flight
@@ -2001,8 +2074,8 @@ ggplot2::ggplot(
     , axis.text.y = ggplot2::element_text(size = 9, face = "bold")
     # , plot.subtitle = ggplot2::element_text(hjust = 1)
     , strip.text = ggplot2::element_text(size = 10, color = "black", face = "bold")
-    , panel.grid.major.x = element_blank()
-    , panel.grid.minor.x = element_blank()
+    , panel.grid.major.x = ggplot2::element_blank()
+    , panel.grid.minor.x = ggplot2::element_blank()
   )
 
 
@@ -2111,8 +2184,8 @@ ggplot2::ggplot(
     , axis.text.y = ggplot2::element_text(size = 9, face = "bold")
     , axis.text.x = ggplot2::element_text(size = 7)
     , axis.title.x = ggplot2::element_text(size = 7)
-    , panel.grid.major.x = element_blank()
-    , panel.grid.minor.x = element_blank()
+    , panel.grid.major.x = ggplot2::element_blank()
+    , panel.grid.minor.x = ggplot2::element_blank()
   ) +
   ggplot2::guides(
     color = ggplot2::guide_legend(
@@ -2233,8 +2306,8 @@ ggplot2::ggplot(
     , axis.text.y = ggplot2::element_text(size = 9, face = "bold")
     , axis.text.x = ggplot2::element_text(size = 7)
     , axis.title.x = ggplot2::element_text(size = 7)
-    , panel.grid.major.x = element_blank()
-    , panel.grid.minor.x = element_blank()
+    , panel.grid.major.x = ggplot2::element_blank()
+    , panel.grid.minor.x = ggplot2::element_blank()
   ) +
   ggplot2::guides(
     color = ggplot2::guide_legend(
@@ -2436,7 +2509,11 @@ value_lab_fn_temp <- function(df) {
       , name=="f_score" ~ scales::percent(value,accuracy=0.1)
       , name=="diff_tree_height_m_rmse" ~ scales::comma(value,accuracy=0.01)
       , name=="diff_dbh_cm_rmse" ~ scales::comma(value,accuracy=0.1)
+      , name=="diff_basal_area_m2_per_ha" ~ scales::comma(value,accuracy=0.1)
+      , name=="basal_area_m2_per_ha" ~ scales::comma(value,accuracy=0.1)
       , name=="pct_diff_basal_area_m2_per_ha" ~ scales::percent(value,accuracy=0.1)
+      , name=="diff_trees_per_ha" ~ scales::comma(value,accuracy=0.1)
+      , name=="trees_per_ha" ~ scales::comma(value,accuracy=0.1)
       , name=="pct_diff_trees_per_ha" ~ scales::percent(value,accuracy=0.1)
     )
     , name_fact = 
@@ -2447,7 +2524,11 @@ value_lab_fn_temp <- function(df) {
           , "f_score"
           , "diff_tree_height_m_rmse"
           , "diff_dbh_cm_rmse"
+          , "diff_basal_area_m2_per_ha"
+          , "basal_area_m2_per_ha"
           , "pct_diff_basal_area_m2_per_ha"
+          , "diff_trees_per_ha"
+          , "trees_per_ha"
           , "pct_diff_trees_per_ha"
         )
         , labels = c(
@@ -2455,7 +2536,11 @@ value_lab_fn_temp <- function(df) {
           , "F-score"
           , "Height\nRMSE (m)"
           , "DBH\nRMSE (cm)"
+          , "Basal Area (m² ha⁻¹)\nBias"
+          , "Basal Area\n(m² ha⁻¹)"
           , "Basal Area (m² ha⁻¹)\nRelative Bias (%)"
+          , "Trees ha⁻¹\nBias"
+          , "Trees ha⁻¹"
           , "Trees ha⁻¹\nRelative Bias (%)"
         )
         , ordered = T
@@ -2464,102 +2549,124 @@ value_lab_fn_temp <- function(df) {
 }
 
 # plt that
-agg_ground_truth_match_ans %>% 
-  dplyr::select(
-    dataset_factor
-    , total_mins_per_ha
-    , f_score
-    , diff_tree_height_m_rmse
-    , diff_dbh_cm_rmse
-    , pct_diff_basal_area_m2_per_ha
-    , pct_diff_trees_per_ha
-  ) %>% 
-  # readr::write_csv("c:/users/georg/Downloads/xxx.csv")
-  tidyr::pivot_longer(cols = -c(dataset_factor)) %>% 
-  # dplyr::count(name)
-  dplyr::mutate(
-      dummy=1
-      # dplyr::recode_values(
-      #   name
-      #   , "total_mins_per_ha" ~ latex2exp::TeX("Flight & Processing $mins \\cdot ha^{-1}$", output = "character")
-      #   , "f_score" ~ latex2exp::TeX("F-score", output = "character")
-      #   , "diff_tree_height_m_rmse" ~ latex2exp::TeX("Height RMSE (m)", output = "character")
-      #   , "diff_dbh_cm_rmse" ~ latex2exp::TeX("DBH RMSE (cm)", output = "character")
-      #   , "pct_diff_basal_area_m2_per_ha" ~ latex2exp::TeX("Basal Area $m^{2} \\cdot ha^{-1}$", output = "character")
-      #   , "pct_diff_trees_per_ha" ~ latex2exp::TeX("Trees $ha^{-1}$", output = "character")
-      # )
-  ) %>% 
-  value_lab_fn_temp() %>% 
-  dataset_factor_relabel_fn(chr_ret = T) %>% 
-  dplyr::mutate(dataset_factor = forcats::fct_rev(dataset_factor)) %>% 
-  # dplyr::glimpse()
-ggplot2::ggplot(
-  mapping = ggplot2::aes(
-    y = dataset_factor
-    , x = value
-    , group = name_fact
-    , color = name_fact
+plt_comp_fn_temp <- function(
+  my_vars = c(
+    "total_mins_per_ha"
+    , "f_score"
+    , "diff_tree_height_m_rmse"
+    , "diff_dbh_cm_rmse"
+    # , "diff_basal_area_m2_per_ha"
+    # , "diff_trees_per_ha"
+    , "pct_diff_basal_area_m2_per_ha"
+    , "pct_diff_trees_per_ha"
   )
-) +
-  ggplot2::geom_vline(
-    xintercept = 0
-    , color = "gray55", lwd = 0.4
-  ) +
-  ggplot2::geom_vline(
-    data = ~
-      .x %>% 
-      dplyr::group_by(name,name_fact,.groups = "drop_last") %>%
-      dplyr::summarise(medx = median(value,na.rm=T))
-    , ggplot2::aes(xintercept = medx)
-    , color = "gray77", lwd = 0.5, linetype = "dashed"
-  ) +
-  ggplot2::geom_text(
-    data = ~
-      .x %>% 
-      dplyr::group_by(name,name_fact,.groups = "drop_last") %>%
-      dplyr::summarise(value = median(value,na.rm=T)) %>% 
+  , add_median = T
+) {
+  df <- agg_ground_truth_match_ans %>% 
+      dplyr::select(dplyr::all_of(c(
+        "dataset_factor"
+        , my_vars
+      ))) %>% 
+      tidyr::pivot_longer(cols = -c(dataset_factor)) %>% 
+      # dplyr::count(name)
       value_lab_fn_temp() %>% 
-      dplyr::rename(medx_lab=value_lab)
-    , ggplot2::aes(label = medx_lab, x = value, y = -Inf, fontface = "bold")
-    , color = "gray33"
-    , size = 2.3
-    , hjust = -0.2, vjust = -1
-  ) +
-  ggplot2::geom_segment(
-    mapping = ggplot2::aes(yend = dataset_factor, xend = 0)
-    , color = "maroon4"
-  ) +
-  ggplot2::geom_point(size = 3, color = "maroon4") +
-  # rhs labs
-  ggplot2::geom_text(
-    mapping = ggplot2::aes(label = value_lab, fontface = "bold")
-    , color = "black"
-    , size = 2.5
-    # , nudge_x = 0.006
-    , hjust = 0, vjust = -1
-    # , hjust = -0.4
-  ) +
-  ggplot2::facet_grid(
-    cols = dplyr::vars(name_fact)
-    , scales = "free_x"
-  ) +
-  ggplot2::scale_x_continuous(
-    expand = ggplot2::expansion(mult = c(0.1,0.3))
-  ) +
-  ggplot2::labs(
-    y = ""
-  ) +
-  ggplot2::theme_light() +
-  ggplot2::theme(
-    legend.position = "none"
-    , axis.text.x = element_blank()
-    , axis.title.x = element_blank()
-    , axis.ticks.x = element_blank()
-    , axis.text.y = ggplot2::element_text(size = 8, face = "bold")
-    , strip.text = ggplot2::element_text(size = 9, color = "black", face = "bold")
-    , panel.grid.major.x = element_blank()
-    , panel.grid.minor.x = element_blank()
-  )
+      dataset_factor_relabel_fn(chr_ret = T) %>% 
+      dplyr::mutate(dataset_factor = forcats::fct_rev(dataset_factor))
+  if(add_median){
+    p_base <- 
+    df %>% 
+      ggplot2::ggplot(
+        mapping = ggplot2::aes(
+          y = dataset_factor
+          , x = value
+          , group = name_fact
+          , color = name_fact
+        )
+      ) +
+      ggplot2::geom_vline(
+        xintercept = 0
+        , color = "gray55", lwd = 0.4
+      ) + 
+      ggplot2::geom_vline(
+        data = ~
+          .x %>% 
+          dplyr::group_by(name,name_fact,.groups = "drop_last") %>%
+          dplyr::summarise(medx = median(value,na.rm=T))
+        , ggplot2::aes(xintercept = medx)
+        , color = "gray77", lwd = 0.5, linetype = "dashed"
+      ) +
+      ggplot2::geom_text(
+        data = ~
+          .x %>% 
+          dplyr::group_by(name,name_fact,.groups = "drop_last") %>%
+          dplyr::summarise(value = median(value,na.rm=T)) %>% 
+          value_lab_fn_temp() %>% 
+          dplyr::rename(medx_lab=value_lab)
+        , ggplot2::aes(label = medx_lab, x = value, y = -Inf, fontface = "bold")
+        , color = "gray33"
+        , size = 2.3
+        , hjust = -0.2, vjust = -1
+      )
+      
+  }else{
+    p_base <- 
+    df %>% 
+      ggplot2::ggplot(
+        mapping = ggplot2::aes(
+          y = dataset_factor
+          , x = value
+          , group = name_fact
+          , color = name_fact
+        )
+      ) +
+      ggplot2::geom_vline(
+        xintercept = 0
+        , color = "gray55", lwd = 0.4
+      )
+  }
+    
+    
+  p_base +
+    ggplot2::geom_segment(
+      mapping = ggplot2::aes(yend = dataset_factor, xend = 0)
+      , color = "maroon4"
+    ) +
+    ggplot2::geom_point(size = 3, color = "maroon4") +
+    # rhs labs
+    ggplot2::geom_text(
+      mapping = ggplot2::aes(label = value_lab, fontface = "bold")
+      , color = "black"
+      , size = 2.6
+      # , nudge_x = 0.006
+      , hjust = 0, vjust = -1
+      # , hjust = -0.4
+    ) +
+    ggplot2::facet_grid(
+        cols = dplyr::vars(name_fact)
+        , scales = "free_x"
+      ) +
+      ggplot2::scale_x_continuous(
+        expand = ggplot2::expansion(mult = c(0.06,0.3))
+      ) +
+      ggplot2::labs(
+        y = ""
+      ) +
+      ggplot2::theme_light() +
+      ggplot2::theme(
+        legend.position = "none"
+        , axis.text.x = ggplot2::element_blank()
+        , axis.title.x = ggplot2::element_blank()
+        , axis.ticks.x = ggplot2::element_blank()
+        , axis.text.y = ggplot2::element_text(size = 8, face = "bold")
+        , strip.text = ggplot2::element_text(size = 9, color = "black", face = "bold")
+        , panel.grid.major.x = ggplot2::element_blank()
+        , panel.grid.minor.x = ggplot2::element_blank()
+      )
+}
+# plt it
+plt_comp_fn_temp()
+# plt_comp_fn_temp(add_median = F)
+
 ```
 
 ```{r, include=F, eval=T, results=F}
@@ -2569,9 +2676,135 @@ ggplot2::ggsave("../data/flights_comp_efficiency_accuracy1.jpg", height = 7, wid
 that's pretty good but might be difficult to display in a small horizontal margin document. a potential figure description is: 
 >Operational efficiency and inventory performance across six tested UAS-lidar flight configurations in the 9.3 ha study area. Rows represent unique flight parameter combinations, and side-by-side vertical panels report analysis metrics with units specified in panel headers. Metrics evaluate operational time efficiency measured as combined flight and processing duration (mins ha^-1), individual tree detection F-score (%), tree form measurement error reported as height RMSE (m) and DBH RMSE (cm), and stand-level bias measured as relative percent difference from stem-mapped reference totals for basal area (m^2 ha^-1) and tree density (trees ha^-1). Vertical dashed lines indicate metric medians across all flights, and point labels report exact values.
 
-let's try a vertical version figure with the same information
+the objective is to show that the flight and processing time has high variability across the different flight settings but that the forest measurement accuracy metrics do not vary much. however, the stand-level metrics (BA and TPH) appear to vary but mostly due to the limited axis range. let's try to show the original value of the stand-level metrics compared to the reference value.
 
-```{r, fig.height = 11, fig.width = 9}
+```{r}
+# harrypotter::hp(n=2, option="hermionegranger") %>% scales::show_col()
+p_std_ref_temp <-
+  agg_ground_truth_match_ans %>% 
+  dplyr::select(dplyr::all_of(c(
+    "dataset_factor"
+    , "ref_basal_area_m2_per_ha"
+    , "pred_basal_area_m2_per_ha"
+    , "ref_trees_per_ha"
+    , "pred_trees_per_ha"
+  ))) %>% 
+  tidyr::pivot_longer(cols = -c(dataset_factor)) %>% 
+  dplyr::mutate(
+    which_dta = name %>% 
+      stringr::str_extract("(^pred|^ref)")
+    , name = name %>% 
+      stringr::str_remove("(^pred_|^ref_)")
+  ) %>% 
+  value_lab_fn_temp() %>% 
+  # dplyr::select(-name) %>% 
+  tidyr::pivot_wider(names_from = which_dta, values_from = c(value, value_lab)) %>% 
+  dplyr::mutate(
+    value_lab_ref = stringr::str_c("reference: ",value_lab_ref)
+  ) %>% 
+  # dplyr::count(name)
+  dataset_factor_relabel_fn(chr_ret = T) %>% 
+  dplyr::mutate(dataset_factor = forcats::fct_rev(dataset_factor)) %>% 
+  # dplyr::glimpse()
+  ggplot2::ggplot(
+    mapping = ggplot2::aes(
+      y = dataset_factor
+      , x = value_pred
+      , group = name_fact
+      # , color = name_fact
+    )
+  ) +
+    ggplot2::geom_vline(
+      xintercept = 0
+      , color = "gray55", lwd = 0.4
+    ) +
+    ggplot2::geom_vline(
+      ggplot2::aes(xintercept = value_ref)
+      # , lwd = 1.5, alpha = 0.55
+      # , color = harrypotter::hp(n=2, option="hermionegranger")[1]
+      , color = "gray77", lwd = 0.6, linetype = "dashed"
+    ) +
+    ggplot2::geom_text(
+      ggplot2::aes(label = value_lab_ref, x = value_ref, y = -Inf, fontface = "bold")
+      , color = "gray33"
+      , size = 2.4
+      # , hjust = -0.08, vjust = -1
+      , hjust = 1.09, vjust = -1
+    ) +
+    ggplot2::geom_segment(
+      mapping = ggplot2::aes(yend = dataset_factor, xend = 0)
+      , color = "maroon4"
+    ) +
+    ggplot2::geom_point(
+      size = 3, color = "maroon4"
+    ) +
+    # rhs labs
+    ggplot2::geom_text(
+      mapping = ggplot2::aes(label = value_lab_pred, fontface = "bold")
+      , color = "black"
+      , size = 2.6
+      # , nudge_x = 0.006
+      , hjust = 0, vjust = -1
+      # , hjust = -0.4
+    ) +
+    ggplot2::facet_grid(
+      cols = dplyr::vars(name_fact)
+      , scales = "free_x"
+    ) +
+    ggplot2::scale_x_continuous(
+      expand = ggplot2::expansion(mult = c(0.06,0.5))
+    ) +
+    ggplot2::labs(
+      y = ""
+    ) +
+    ggplot2::theme_light() +
+    ggplot2::theme(
+      legend.position = "none"
+      , axis.text.x = ggplot2::element_blank()
+      , axis.title.x = ggplot2::element_blank()
+      , axis.ticks.x = ggplot2::element_blank()
+      , axis.text.y = ggplot2::element_text(size = 8, face = "bold")
+      , strip.text = ggplot2::element_text(size = 9, color = "black", face = "bold")
+      , panel.grid.major.x = ggplot2::element_blank()
+      , panel.grid.minor.x = ggplot2::element_blank()
+    )
+```
+
+```{r, fig.height = 7, fig.width = 11}
+# combine
+pl_temp <- c(
+    plt_comp_fn_temp(
+      my_vars = c(
+        "total_mins_per_ha"
+        , "f_score"
+        , "diff_tree_height_m_rmse"
+        , "diff_dbh_cm_rmse"
+      )
+      , add_median = F
+    )
+    , patchwork::plot_spacer()
+    , ( p_std_ref_temp + 
+          ggplot2::theme(
+            axis.text.y = ggplot2::element_blank()
+            , axis.ticks.y = ggplot2::element_blank()
+          ) 
+      )
+  )
+patchwork::wrap_plots(
+  pl_temp
+  , widths = c(1,-0.06,0.5)
+)
+```
+
+```{r}
+ggplot2::ggsave("../data/flights_comp_efficiency_accuracy99.jpg", height = 7, width = 11)
+```
+
+
+
+```{r, include=F, eval=F, fig.height = 11, fig.width = 9}
+# let's try a vertical version figure with the same information
+
 # operational time
 plt_a_temp <-
 agg_ground_truth_match_ans %>% 
@@ -2891,395 +3124,9 @@ agg_ground_truth_match_ans %>%
 patchwork::wrap_plots(plt_a_temp, plt_b_temp, plt_c_temp, plt_d_temp, ncol = 1, heights = c(1,1,1.5,1.5))
 ```
 
-```{r, include=F, eval=T, results=F}
+```{r, include=F, eval=F, results=F}
 ggplot2::ggsave("../data/flights_comp_efficiency_accuracy7.jpg", height = 11, width = 9)
 ```
-
-
-```{r, include = F, eval = F}
-##########################################################################################################################################################
-# Option 1: Multi-Panel Shared X-Axis Grid
-# This configuration stacks metrics into vertically aligned panels sharing the exact same X-axis layout across configurations.
-##########################################################################################################################################################
-flight_data <- 
-  agg_ground_truth_match_ans %>% 
-  dplyr::mutate(
-    timer_total_time_mins_per_ha = runif(n=dplyr::n())
-    , mission_mins_per_ha = runif(n=dplyr::n())
-  ) %>% 
-  # dplyr::select(
-  #   dataset_factor
-  #   , total_mins_per_ha
-  #   , f_score
-  #   , diff_tree_height_m_rmse
-  #   , diff_dbh_cm_rmse
-  #   , pct_diff_basal_area_m2_per_ha
-  #   , pct_diff_trees_per_ha
-  # ) %>% 
-  dataset_factor_relabel_fn()
-
-  
-# Panel A: Operational Times (Dual Y-axis via transformed processing time)
-p1_a <-
-ggplot2::ggplot(
-  data = flight_data,
-  mapping = ggplot2::aes(x = dataset_factor)
-) +
-  ggplot2::geom_col(
-    mapping = ggplot2::aes(y = mission_mins_per_ha, fill = "Flight Time"),
-    width = 0.4,
-    position = ggplot2::position_nudge(x = -0.2)
-  ) +
-  ggplot2::geom_col(
-    mapping = ggplot2::aes(y = timer_total_time_mins_per_ha / 2, fill = "Processing Time"),
-    width = 0.4,
-    position = ggplot2::position_nudge(x = 0.2)
-  ) +
-  ggplot2::scale_y_continuous(
-    name = "Flight Time (mins/ha)",
-    sec.axis = ggplot2::sec_axis(~ . * 2, name = "Processing Time (mins/ha)")
-  ) +
-  ggplot2::scale_fill_manual(
-    values = c("Flight Time" = "#2b5c8f", "Processing Time" = "#d95f02"),
-    name = NULL
-  ) +
-  ggplot2::theme_bw() +
-  ggplot2::theme(
-    axis.title.x = ggplot2::element_blank(),
-    axis.text.x = ggplot2::element_blank(),
-    legend.position = "top"
-  ) +
-  ggplot2::labs(tag = "A")
-
-# Panel B: Detection Performance
-p1_b <-
-ggplot2::ggplot(
-  data = flight_data,
-  mapping = ggplot2::aes(x = dataset_factor, y = f_score, group = 1)
-) +
-  ggplot2::geom_line(color = "#1b9e77", linewidth = 1) +
-  ggplot2::geom_point(color = "#1b9e77", size = 3) +
-  ggplot2::scale_y_continuous(name = "F-score", limits = c(0, 1.0), labels = scales::percent) +
-  ggplot2::theme_bw() +
-  ggplot2::theme(
-    axis.title.x = ggplot2::element_blank(),
-    axis.text.x = ggplot2::element_blank()
-  ) +
-  ggplot2::labs(tag = "B")
-
-# Panel C: Tree-Level Metric RMSE
-p1_c <-
-ggplot2::ggplot(
-  data = flight_data,
-  mapping = ggplot2::aes(x = dataset_factor, group = 1)
-) +
-  ggplot2::geom_line(
-    mapping = ggplot2::aes(y = diff_dbh_cm_rmse, color = "DBH RMSE (cm)"),
-    linewidth = 1
-  ) +
-  ggplot2::geom_point(
-    mapping = ggplot2::aes(y = diff_dbh_cm_rmse, color = "DBH RMSE (cm)"),
-    size = 3
-  ) +
-  ggplot2::geom_line(
-    mapping = ggplot2::aes(y = diff_tree_height_m_rmse * 5, color = "Height RMSE (m)"),
-    linewidth = 1,
-    linetype = "dashed"
-  ) +
-  ggplot2::geom_point(
-    mapping = ggplot2::aes(y = diff_tree_height_m_rmse * 5, color = "Height RMSE (m)"),
-    size = 3
-  ) +
-  ggplot2::scale_y_continuous(
-    name = "DBH RMSE (cm)",
-    sec.axis = ggplot2::sec_axis(~ . / 5, name = "Height RMSE (m)")
-  ) +
-  ggplot2::scale_color_manual(
-    values = c("DBH RMSE (cm)" = "#7570b3", "Height RMSE (m)" = "#e7298a"),
-    name = NULL
-  ) +
-  ggplot2::theme_bw() +
-  ggplot2::theme(
-    axis.title.x = ggplot2::element_blank(),
-    axis.text.x = ggplot2::element_blank(),
-    legend.position = "top"
-  ) +
-  ggplot2::labs(tag = "C")
-
-# Panel D: Stand-Level Bias
-p1_d <-
-ggplot2::ggplot(
-  data = flight_data,
-  mapping = ggplot2::aes(x = dataset_factor)
-) +
-  ggplot2::geom_col(
-    mapping = ggplot2::aes(y = pct_diff_trees_per_ha, fill = "TPH Difference (%)"),
-    width = 0.35,
-    position = ggplot2::position_nudge(x = -0.2)
-  ) +
-  ggplot2::geom_col(
-    mapping = ggplot2::aes(y = pct_diff_basal_area_m2_per_ha, fill = "BA Difference (%)"),
-    width = 0.35,
-    position = ggplot2::position_nudge(x = 0.2)
-  ) +
-  ggplot2::geom_hline(yintercept = 0, linetype = "dotted", color = "black") +
-  ggplot2::scale_y_continuous(name = "Difference vs Field (%)") +
-  ggplot2::scale_fill_manual(
-    values = c("TPH Difference (%)" = "#e6ab02", "BA Difference (%)" = "#a6761d"),
-    name = NULL
-  ) +
-  ggplot2::labs(x = "Flight Configuration", tag = "D") +
-  ggplot2::theme_bw() +
-  ggplot2::theme(legend.position = "top")
-
-# Combine panels vertically using patchwork
-# fig_option_1 <- 
-patchwork::wrap_plots(p1_a, p1_b, p1_c, p1_d, ncol = 1)
-
-
-##########################################################################################################################################################
-# Option 2: Efficiency vs. Accuracy Pareto Scatter Plots
-# This configuration directly contrasts flight time efficiency against tree detection and measurement errors in a two-panel trade-off layout.
-##########################################################################################################################################################
-# Panel A: Flight Time vs. F-score
-p2_a <- 
-ggplot2::ggplot(
-  data = flight_data,
-  mapping = ggplot2::aes(
-    x = mission_mins_per_ha,
-    y = f_score,
-    color = as.factor(altitude_m),
-    shape = as.factor(speed_ms)
-  )
-) +
-  ggplot2::geom_path(
-    mapping = ggplot2::aes(group = 1),
-    color = "grey70",
-    linetype = "dotted"
-  ) +
-  ggplot2::geom_point(size = 4) +
-  ggplot2::geom_text(
-    mapping = ggplot2::aes(label = dataset_factor),
-    vjust = -1,
-    size = 3,
-    show.legend = FALSE
-  ) +
-  ggplot2::scale_color_brewer(palette = "Set1", name = "Altitude (m)") +
-  ggplot2::scale_shape_manual(values = c(16, 17), name = "Speed (m/s)") +
-  ggplot2::labs(
-    x = "Flight Time (mins/ha)",
-    y = "Tree Detection F-score",
-    tag = "A"
-  ) +
-  ggplot2::theme_bw()
-
-# Panel B: Total Time vs. Height RMSE
-p2_b <- ggplot2::ggplot(
-  data = dplyr::mutate(
-    flight_data,
-    total_time_min_ha = mission_mins_per_ha + timer_total_time_mins_per_ha
-  ),
-  mapping = ggplot2::aes(
-    x = total_time_min_ha,
-    y = diff_tree_height_m_rmse,
-    color = as.factor(altitude_m),
-    shape = as.factor(speed_ms)
-  )
-) +
-  ggplot2::geom_path(
-    mapping = ggplot2::aes(group = 1),
-    color = "grey70",
-    linetype = "dotted"
-  ) +
-  ggplot2::geom_point(size = 4) +
-  ggplot2::geom_text(
-    mapping = ggplot2::aes(label = dataset_factor),
-    vjust = -1,
-    size = 3,
-    show.legend = FALSE
-  ) +
-  ggplot2::scale_color_brewer(palette = "Set1", name = "Altitude (m)") +
-  ggplot2::scale_shape_manual(values = c(16, 17), name = "Speed (m/s)") +
-  ggplot2::labs(
-    x = "Total Time (Flight + Processing mins/ha)",
-    y = "Height RMSE (m)",
-    tag = "B"
-  ) +
-  ggplot2::theme_bw()
-
-# Combine side-by-side with a shared legend
-fig_option_2 <- patchwork::wrap_plots(p2_a, p2_b, ncol = 2) +
-  patchwork::plot_layout(guides = "collect")
-print(fig_option_2)
-
-
-
-##########################################################################################################################################################
-# Option 3: Parallel Coordinates Trade-Off Plot
-# This configuration rescales all metrics onto a standardized 0 to 1 scale so you can track how each configuration performs across every operational and inventory variable.
-##########################################################################################################################################################
-# Step 1: Rescale variables to 0-1 for parallel display
-p3_data <-
-  flight_data %>%  
-  dplyr::mutate(
-    dplyr::across(
-      .cols = c(
-        mission_mins_per_ha,
-        timer_total_time_mins_per_ha,
-        f_score,
-        diff_dbh_cm_rmse,
-        diff_tree_height_m_rmse,
-        pct_diff_trees_per_ha,
-        pct_diff_basal_area_m2_per_ha
-      ),
-      .fns = ~ (. - min(.)) / (max(.) - min(.)),
-      .names = "{.col}_scaled"
-    )
-  ) %>%
-  tidyr::pivot_longer(
-    cols = dplyr::ends_with("_scaled"),
-    names_to = "metric",
-    values_to = "scaled_value"
-  ) %>%
-  dplyr::mutate(
-    metric = factor(
-      metric,
-      levels = c(
-        "mission_mins_per_ha_scaled",
-        "timer_total_time_mins_per_ha_scaled",
-        "f_score_scaled",
-        "diff_dbh_cm_rmse_scaled",
-        "diff_tree_height_m_rmse_scaled",
-        "pct_diff_trees_per_ha_scaled",
-        "pct_diff_basal_area_m2_per_ha_scaled"
-      ),
-      labels = c(
-        "Flight Time",
-        "Proc Time",
-        "F-score",
-        "DBH Error",
-        "Height Error",
-        "TPH Bias",
-        "BA Bias"
-      )
-    )
-  )
-
-# Step 2: Plot continuous coordinate lines
-# fig_option_3 <- 
-ggplot2::ggplot(
-  data = p3_data,
-  mapping = ggplot2::aes(
-    x = metric,
-    y = scaled_value,
-    group = dataset_factor,
-    color = dataset_factor
-  )
-) +
-  ggplot2::geom_line(linewidth = 1.2) +
-  ggplot2::geom_point(size = 3) +
-  ggplot2::scale_color_brewer(palette = "Dark2", name = "Configuration") +
-  ggplot2::labs(
-    x = "Workflow Metrics",
-    y = "Standardized Scale (0 = Min, 1 = Max)"
-  ) +
-  ggplot2::theme_bw() +
-  ggplot2::theme(
-    axis.text.x = ggplot2::element_text(angle = 30, hjust = 1),
-    panel.grid.major.x = ggplot2::element_line(color = "grey85")
-  )
-
-
-
-##########################################################################################################################################################
-# Option 4: Heatmap Matrix with Operational Bar Charts
-# This layout combines a top panel displaying operational duration with a bottom heatmap matrix showing normalized inventory accuracy scores.
-##########################################################################################################################################################
-# Panel A: Operational Duration Bar Chart
-p4_a <-
-ggplot2::ggplot(
-  data = flight_data,
-  mapping = ggplot2::aes(x = dataset_factor, y = mission_mins_per_ha + timer_total_time_mins_per_ha)
-) +
-  ggplot2::geom_col(fill = "#3182bd", width = 0.5) +
-  ggplot2::labs(
-    x = NULL,
-    y = "Total Time (mins/ha)",
-    tag = "A"
-  ) +
-  ggplot2::theme_bw() +
-  ggplot2::theme(axis.text.x = ggplot2::element_blank())
-
-# Panel B: Heatmap Matrix of Inventory Metrics
-p4_matrix_data <- 
-  flight_data %>%
-  tidyr::pivot_longer(
-    cols = c(
-      f_score,
-      diff_dbh_cm_rmse,
-      diff_tree_height_m_rmse,
-      pct_diff_trees_per_ha,
-      pct_diff_basal_area_m2_per_ha
-    ),
-    names_to = "metric",
-    values_to = "raw_value"
-  ) %>%
-  dplyr::mutate(
-    metric_label = factor(
-      metric,
-      levels = c(
-        "f_score",
-        "diff_dbh_cm_rmse",
-        "diff_tree_height_m_rmse",
-        "pct_diff_trees_per_ha",
-        "pct_diff_basal_area_m2_per_ha"
-      ),
-      labels = c(
-        "F-score",
-        "DBH RMSE (cm)",
-        "Height RMSE (m)",
-        "TPH Diff (%)",
-        "BA Diff (%)"
-      )
-    )
-  )
-
-p4_b <-
-ggplot2::ggplot(
-  data = p4_matrix_data,
-  mapping = ggplot2::aes(x = dataset_factor, y = metric_label)
-) +
-  ggplot2::geom_tile(
-    mapping = ggplot2::aes(fill = raw_value),
-    color = "white",
-    linewidth = 0.8
-  ) +
-  ggplot2::geom_text(
-    mapping = ggplot2::aes(label = sprintf("%.2f", raw_value)),
-    color = "black",
-    size = 3.5
-  ) +
-  ggplot2::scale_fill_viridis_c(option = "C", name = "Value") +
-  ggplot2::labs(
-    x = "Flight Configuration",
-    y = "Inventory Metric",
-    tag = "B"
-  ) +
-  ggplot2::theme_bw() +
-  ggplot2::theme(axis.text.x = ggplot2::element_text(angle = 30, hjust = 1))
-
-# Combine vertically with custom panel heights
-patchwork::wrap_plots(p4_a, p4_b, ncol = 1, heights = c(1, 2))
-
-
-
-
-##########################################################################################################################################################
-##########################################################################################################################################################
-
-
-```
-
 
 ```{r, warning=FALSE, message=FALSE, echo=FALSE, include=FALSE}
 remove(list = ls()[grep("_temp",ls())])

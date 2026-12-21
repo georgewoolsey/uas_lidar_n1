@@ -948,7 +948,7 @@ interesting
 
 let's zoom in on an smaller area (0.20 ha) to better visualize the instance matching results
 
-```{r,eval=T, fig.height = 10.2, fig.width = 9.5}
+```{r,eval=F, fig.height = 10.2, fig.width = 9.5}
 # re-read rgb
 rgb_rast_temp <- terra::rast(rgb_rast_fnm) %>% 
   # keep only rgb bands
@@ -1098,32 +1098,66 @@ cell_cnt_temp <-
       terra::as.data.frame(xy = F, cells = T)
   ) %>% 
   purrr::list_rbind(names_to = "dataset_factor") %>% 
+  dplyr::left_join(
+    tracking_df %>% 
+    dplyr::select(dataset_factor,dplyr::starts_with("flight_"))
+  ) %>% 
+  # trees trend
+  dplyr::arrange(cell,flight_altitude_m,flight_meters_per_second) %>% 
+  dplyr::group_by(cell,flight_altitude_m) %>% 
+  dplyr::mutate(
+    is_increase_by_alt = count>=dplyr::lag(count,n = 1)
+  ) %>% 
+  dplyr::group_by(cell,flight_meters_per_second) %>% 
+  dplyr::mutate(
+    is_increase_by_spd = count>=dplyr::lag(count,n = 1)
+  ) %>% 
+  dplyr::ungroup() %>% 
   dplyr::group_by(cell) %>% 
   dplyr::summarise(
     tree_count_min = min(count,na.rm=T)
     , tree_count_max = max(count,na.rm=T)
     , tree_count_sd = sd(count,na.rm=T)
+    , increase_by_alt = mean(is_increase_by_alt,na.rm=T)
+    , increase_by_spd = mean(is_increase_by_spd,na.rm=T)
   ) %>% 
   dplyr::mutate(
     tree_count_range = tree_count_max-tree_count_min
+    , increase_trend = increase_by_alt + increase_by_spd
   ) %>% 
-  dplyr::ungroup()
+  dplyr::ungroup() %>% 
+  dplyr::mutate(
+    rk_sd = dplyr::percent_rank(tree_count_sd)
+    , rk_trend = dplyr::percent_rank(increase_trend)
+    , score_sd_trend = dplyr::coalesce(rk_sd,0)+dplyr::coalesce(rk_trend,0)
+  ) %>% 
+  dplyr::arrange(
+    # desc(increase_trend),desc(tree_count_sd)
+    desc(score_sd_trend)
+  )
 
 # dplyr::glimpse(cell_cnt_temp)
 # cell_cnt_temp %>% 
 #   dplyr::arrange(desc(tree_count_sd)) %>% 
 #   head()
 
+
 # attach aggregate metrics to raster cells then convert to sf
-cell_cnt_sf_temp <- 
-  terra::classify(
-    rast_temp
-    , rcl = cell_cnt_temp %>% dplyr::select(cell,tree_count_sd)
-    , others = NA
-  ) %>% 
+# names(rast_temp)
+cell_cnt_sf_temp <-
+  # terra::classify(
+  #   rast_temp
+  #   , rcl = cell_cnt_temp %>% dplyr::select(cell,tree_count_sd)
+  #   , others = NA
+  # ) %>% 
+  # setNames("tree_count_sd") %>% 
+  c(rast_temp) %>% 
   terra::as.polygons(values=T, aggregate=F) %>% 
   sf::st_as_sf() %>% 
-  dplyr::rename(tree_count_sd=1)
+  dplyr::left_join(
+    cell_cnt_temp
+    , by = "cell"
+  )
 # cell_cnt_sf_temp %>% plot()
 # dplyr::glimpse(cell_cnt_sf_temp)
 
@@ -1143,6 +1177,7 @@ cell_cnt_sf_temp %>%
       palette = "Greys", direction = 1
       , breaks = scales::breaks_extended(n = 2)
       , labels = c("low", "high")
+      , na.value = "white"
     ) +
     ggplot2::labs(
       fill = "variability in\ntree count\nacross flights"
@@ -1160,14 +1195,17 @@ cell_cnt_sf_temp %>%
     )
 ```
 
-now, we'll focus on a single cell (`r cell_res_temp` m resolution; `r round(cell_res_temp^2)` m^^2) with lots of variation in the number of trees across flights and check out the CHM and predicted and reference tree point locations
+now, we'll focus on a single cell (`r cell_res_temp` m resolution; `r round(cell_res_temp^2)` m^^2) with high variation in the number of predicted trees across flights and check out the CHM and predicted treetop point locations
 
 ```{r, fig.height=10.2, fig.width=10}
 # focus on a single cell with lots of variation in the number of trees across flights
-high_sd_cell_temp <- 
+high_sd_cell_temp <-
   cell_cnt_sf_temp %>% 
-  dplyr::arrange(desc(tree_count_sd)) %>% 
-  dplyr::slice(1)
+  dplyr::arrange(
+    # desc(tree_count_sd)
+    desc(score_sd_trend)
+  ) %>% 
+  dplyr::slice(5) # 3 # 5
 # high_sd_cell_temp %>% sf::st_area() %>% as.numeric()
 
 high_sd_cell_trees_temp <- 
@@ -1298,14 +1336,13 @@ high_sd_cell_chm_temp %>%
     )
 ```
 
-
 ```{r, include = F, eval = T}
 ggplot2::ggsave(filename = "../data/chm_pred_zoom.jpg", width = 10, height = 10.2)
 ```
 
 very interesting.
 
-let's add the instance segmentation results instead of just the predicted trees
+let's add the instance segmentation results: TP, FP (commission), and FN (omission)
 
 ```{r, fig.height=10.2, fig.width=10}
 high_sd_cell_im_temp <-
@@ -1568,7 +1605,7 @@ the slight variations in the CHM raster cell heights in combination with slight 
 
 lastly, let's look at this same area on the RGB orthomosaic
 
-```{r, fig.height=10.2, fig.width=10}
+```{r,eval=T, fig.height=10.2, fig.width=10}
 rgb_rast_temp <- terra::rast(rgb_rast_fnm)
 # crop
 rgb_rast_temp <- 
@@ -1648,7 +1685,7 @@ ggplot2::ggplot() +
   )
 ```
 
-```{r, include = F, eval = T}
+```{r,eval=T, include = F}
 ggplot2::ggsave(filename = "../data/rgb_pred_zoom.jpg", width = 10, height = 10.2)
 ```
 
