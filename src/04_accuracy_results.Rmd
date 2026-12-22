@@ -462,6 +462,8 @@ first, we'll get some insight into the size distribution of merchantable versus 
 ```{r}
 # (5*2.54) cm DBH, a common regional forest inventory breakpoint for describing merchantable and sub-merchantable forest densities
 ostory_dbh <- 5*2.54 # = ~ 5 inches *2.54
+
+# validation_trees$field_tree_height_m %>% summary()
 # summarize the field data
 validation_trees_merch_summ <- 
   validation_trees %>% 
@@ -487,9 +489,13 @@ validation_trees_merch_summ <-
       , .fns = list(
         mean = ~mean(.x,na.rm=T)
         , sd = ~sd(.x,na.rm=T)
-        # , q10 = ~quantile(.x,na.rm=T,probs=0.1)
+        , q025 = ~quantile(.x,na.rm=T,probs=0.025)
+        , q05 = ~quantile(.x,na.rm=T,probs=0.05)
+        , q25 = ~quantile(.x,na.rm=T,probs=0.25)
         , median = ~quantile(.x,na.rm=T,probs=0.5)
-        # , q90 = ~quantile(.x,na.rm=T,probs=0.9)
+        , q75 = ~quantile(.x,na.rm=T,probs=0.75)
+        , q95 = ~quantile(.x,na.rm=T,probs=0.95)
+        , q975 = ~quantile(.x,na.rm=T,probs=0.975)
         # , min = ~min(.x,na.rm=T)
         # , max = ~max(.x,na.rm=T)
         , range = ~paste0(
@@ -502,7 +508,8 @@ validation_trees_merch_summ <-
     , n = dplyr::n()
   ) %>% 
   dplyr::ungroup() %>% 
-  dplyr::relocate(tree_dbh_cm_bin,n) 
+  dplyr::mutate(is_merchantable_desc = ifelse(is_merchantable, "Merchantable", "Sub-Merchantable")) %>% 
+  dplyr::relocate(tree_dbh_cm_bin,n,is_merchantable_desc) 
 # table it
 validation_trees_merch_summ %>% 
   # dplyr::glimpse()
@@ -513,7 +520,11 @@ validation_trees_merch_summ %>%
       , ~scales::comma(.x,accuracy=0.1)
     )
   ) %>% 
-  dplyr::select(-is_merchantable) %>% 
+  dplyr::select(-c(is_merchantable,is_merchantable_desc)) %>% 
+  dplyr::select(
+    -dplyr::starts_with("tree_height_m_q")
+    , -dplyr::starts_with("dbh_cm_q")
+  ) %>% 
   # ncol()
   kableExtra::kbl(
     caption = "height and diameter distributions of field-measured trees<br />by merchantability status"
@@ -2792,7 +2803,7 @@ pl_temp <- c(
   )
 patchwork::wrap_plots(
   pl_temp
-  , widths = c(1,-0.06,0.5)
+  , widths = c(1,-0.055,0.5)
 )
 ```
 
@@ -2800,7 +2811,7 @@ patchwork::wrap_plots(
 ggplot2::ggsave("../data/flights_comp_efficiency_accuracy99.jpg", height = 7, width = 11)
 ```
 
-
+that tells the story of minimal changes in forest structure measurement across flights better than the prior figure
 
 ```{r, include=F, eval=F, fig.height = 11, fig.width = 9}
 # let's try a vertical version figure with the same information
@@ -3168,7 +3179,7 @@ broom::tidy(lm_temp) %>%
 
 ```
 
-I don't think we can make many inferences from this model other than "there is no impact (or no evidence of impact) of the various flight settings on overall tree detection accuracy."
+I don't think we can make many inferences from this model other than "there is no impact (or no evidence of impact) of the various flight settings on overall individual tree detection accuracy."
 
 ```{r,include=FALSE, eval=F}
 # verify if terrain follow is truly the only significant driver
@@ -3216,23 +3227,27 @@ neither flight speed, altitude, nor their interaction is significant at the 0.05
 let's make pairwise contrasts (`emmeans::contrast()`) based on the estimated marginal means (`emmeans::emmeans()`) over the range of possible flight settings for altitude and speed to test if the practical settings (i.e. we cannot fly at 1000 ft or 0.05 mph or 99 mph) are different. if any of these contrasts are statistically significant (i.e. there is not a zero difference in the basal area error), it will help us identify if there is a flight setting that we should use as an operational rule if our objective is to minimize basal area error at the stand level
 
 ```{r}
-
 preds_temp <- emmeans::emmeans(
   lm_temp
   , ~ flight_altitude_m * flight_meters_per_second
   , at = list(
-      flight_altitude_m = seq(
-        floor( min(agg_ground_truth_match_ans$flight_altitude_m) )
-        , floor( max(agg_ground_truth_match_ans$flight_altitude_m) )
-        , by = round(100/3.281)
-      )
-      , flight_meters_per_second = seq(
-        floor( min(agg_ground_truth_match_ans$flight_meters_per_second) )
-        , ceiling( max(agg_ground_truth_match_ans$flight_meters_per_second) )
-        # , by = round(4/2.237,1)
-        , length.out = 4
-      ) %>% 
-      round(1)
+      flight_altitude_m = 
+        unique(tracking_df$flight_altitude_m)
+      , flight_meters_per_second = 
+        unique(tracking_df$flight_meters_per_second)
+    
+      # flight_altitude_m = seq(
+      #   floor( min(agg_ground_truth_match_ans$flight_altitude_m) )
+      #   , floor( max(agg_ground_truth_match_ans$flight_altitude_m) )
+      #   , by = round(100/3.281)
+      # )
+      # , flight_meters_per_second = seq(
+      #   floor( min(agg_ground_truth_match_ans$flight_meters_per_second) )
+      #   , ceiling( max(agg_ground_truth_match_ans$flight_meters_per_second) )
+      #   # , by = round(4/2.237,1)
+      #   , length.out = 4
+      # ) %>% 
+      # round(1)
     )
 )
 # preds_temp
@@ -3340,8 +3355,6 @@ preds_temp %>%
   )
 ```
 
-~~the significant linear trends from the MLR indicate that altitude influences basal area error, but the lack of significant pairwise contrasts suggests these settings are practically equivalent within the operationally feasible range of these flight settings. this result implies that the UAS-lidar and point cloud processing framework is not meaningfully influenced by changes in the flight settings over the range tested here. additionally, given the small sample size with no cross-site replication these findings should be viewed with caution as the lack of significance may reflect low statistical power rather than absence of effect.~~
-
 ```{r, warning=FALSE, message=FALSE, echo=FALSE, include=FALSE}
 remove(list = ls()[grep("_temp",ls())])
 gc()
@@ -3377,7 +3390,7 @@ broom::tidy(lm_temp) %>%
 
 ```
 
-speed, altitude, and their interaction are significant at the 0.1 level. this finding is weak evidence that the flight setting of speed influences tree density prediction error, but note that the estimated coefficient on those variables is small relative to the TPH of the site.
+speed, altitude, and their interaction are significant at the 0.1 level. this finding is evidence that the flight settings of speed and altitude influence tree density prediction error, but note that the estimated coefficient on those variables is small relative to the TPH of the site.
 
 let's make pairwise contrasts (`emmeans::contrast()`) based on the estimated marginal means (`emmeans::emmeans()`) over the range of possible flight settings for altitude and speed to test if the practical settings (i.e. we cannot fly at 1000 ft or 0.05 mph or 99 mph) are different. if any of these contrasts are statistically significant (i.e. there is not a zero difference in the trees per hectare error), it will help us identify if there is a flight setting that we should use as an operational rule if our objective is to minimize trees per hectare error at the stand level
 
@@ -3386,18 +3399,22 @@ preds_temp <- emmeans::emmeans(
   lm_temp
   , ~ flight_altitude_m * flight_meters_per_second
   , at = list(
-      flight_altitude_m = seq(
-        floor( min(agg_ground_truth_match_ans$flight_altitude_m) )
-        , floor( max(agg_ground_truth_match_ans$flight_altitude_m) )
-        , by = round(100/3.281)
-      )
-      , flight_meters_per_second = seq(
-        floor( min(agg_ground_truth_match_ans$flight_meters_per_second) )
-        , ceiling( max(agg_ground_truth_match_ans$flight_meters_per_second) )
-        # , by = round(4/2.237,1)
-        , length.out = 4
-      ) %>% 
-      round(1)
+      flight_altitude_m = 
+        unique(tracking_df$flight_altitude_m)
+      , flight_meters_per_second = 
+        unique(tracking_df$flight_meters_per_second)
+      # flight_altitude_m = seq(
+      #   floor( min(agg_ground_truth_match_ans$flight_altitude_m) )
+      #   , floor( max(agg_ground_truth_match_ans$flight_altitude_m) )
+      #   , by = round(100/3.281)
+      # )
+      # , flight_meters_per_second = seq(
+      #   floor( min(agg_ground_truth_match_ans$flight_meters_per_second) )
+      #   , ceiling( max(agg_ground_truth_match_ans$flight_meters_per_second) )
+      #   # , by = round(4/2.237,1)
+      #   , length.out = 4
+      # ) %>% 
+      # round(1)
     )
 )
 ```
@@ -3504,7 +3521,7 @@ preds_temp %>%
   )
 ```
 
-the significant linear trends from the MLR indicate that altitude and speed influence trees per hectare error, but the lack of significant pairwise contrasts suggests these settings are practically equivalent within the operationally feasible range of these flight settings. this result implies that the UAS-lidar and point cloud processing framework is not meaningfully influenced by changes in the flight settings over the range tested here. additionally, given the small sample size with no cross-site replication these findings should be viewed with caution as the lack of significance may reflect low statistical power rather than absence of effect.
+the significant linear trends from the MLR indicate that altitude and speed influence trees per hectare error, but the lack of significant pairwise contrasts suggests these settings are practically equivalent within the operationally feasible range of these flight settings. this result implies that the UAS-lidar and point cloud processing framework and the resulting tree density estimate is not meaningfully influenced by changes in the flight settings over the range tested here. additionally, given the small sample size with no cross-site replication these findings should be viewed with caution as the lack of significance may reflect low statistical power rather than absence of effect.
 
 ### Individual Tree Level
 
@@ -3683,6 +3700,25 @@ preds_temp %>%
 let's check out the conditional influence of flight speed at different altitude levels. in these detection probability curves higher lines mean better detection and steeper lines mean higher sensitivity to tree height
 
 ```{r}
+# validation_trees_merch_summ %>% dplyr::glimpse()
+# preds_temp %>% dplyr::glimpse()
+# get merch ht dist
+ht_brk_temp <-
+  dplyr::tibble(
+    from_ht = 
+      validation_trees %>% 
+      dplyr::filter(field_dbh_cm>=ostory_dbh) %>% 
+      dplyr::pull(field_tree_height_m) %>% 
+      # quantile(probs = seq(from=0.05, to=0.75, length.out = 4)) %>% 
+      quantile(probs = c(0.05,0.25,0.50,0.75)) %>% 
+      as.numeric()
+  ) %>% 
+  dplyr::mutate(
+    to_ht = dplyr::lead(from_ht)
+    , to_ht = dplyr::coalesce(to_ht,max(preds_temp$ref_tree_height_m))
+    , alph = dplyr::row_number()
+  )
+# plt
 ggplot2::ggplot(
   preds_temp
   , mapping = ggplot2::aes(
@@ -3691,13 +3727,37 @@ ggplot2::ggplot(
     , color = as.factor(flight_meters_per_second )
   )
 ) +
+  ggplot2::geom_rect(
+    data = ht_brk_temp
+    , mapping = ggplot2::aes(
+      xmin = from_ht
+      , xmax = to_ht
+      , ymin = -Inf
+      , ymax = Inf
+      , alpha = alph
+    )
+    , fill = "gray77"
+    , inherit.aes = FALSE
+    , show.legend = F
+  ) +
+  ggplot2::annotate(
+    "text"
+    , x = min(ht_brk_temp$from_ht)*1.02
+    , y = -Inf
+    , label = "Merchantable →"
+    , hjust = 0
+    , vjust = -0.4
+    , size = 2.8
+    , color = "grey30"
+  ) + 
+  
   ggplot2::geom_ribbon(
     mapping = ggplot2::aes(
       ymin = asymp.LCL
       , ymax = asymp.UCL
       , fill = as.factor(flight_meters_per_second)
     )
-    , alpha = 0.05, color = NA
+    , alpha = 0.00, color = NA
   ) +
   ggplot2::geom_line(lwd = 1.05, alpha = 0.85) +
   ggplot2::facet_grid(
@@ -3717,8 +3777,8 @@ ggplot2::ggplot(
     , breaks = scales::breaks_extended(n=8)
   ) +
   ggplot2::labs(
-    color = latex2exp::TeX("speed  $m \\cdot sec^{-1}$ "), fill = latex2exp::TeX("speed  $m \\cdot sec^{-1}$ ")
-    , x = "tree height (m)", y = "individual tree detection probability"
+    color = latex2exp::TeX("Speed  $m \\cdot sec^{-1}$ "), fill = latex2exp::TeX("Speed  $m \\cdot sec^{-1}$ ")
+    , x = "Tree height (m)", y = "Individual tree detection probability"
     # , title = "detection probability curves"
     # , subtitle = "conditional effect of flight speed"
     # , caption = "higher lines = better detection. steeper lines = higher sensitivity to tree height"
@@ -3730,6 +3790,8 @@ ggplot2::ggplot(
     , strip.text.y = ggplot2::element_text(size = 10, color = "black", face = "bold")
     , plot.title = ggplot2::element_text(size = 10)
     , plot.subtitle = ggplot2::element_text(size = 10)
+    , panel.grid.major.x = ggplot2::element_blank()
+    , panel.grid.minor.x = ggplot2::element_blank()
   ) +
   ggplot2::guides(
     color = ggplot2::guide_legend(
@@ -3744,7 +3806,7 @@ ggplot2::ggplot(
 ggplot2::ggsave("../data/pr_detect_by_speed.jpg", height = 7.2, width = 9)
 ```
 
-The wide confidence bounds with all lines contained within the overlapping bounds indicate that at all flight altitudes, the flight speed does not impact tree detection. There is some evidence that the higher the flight altitude, the less impactful speed is on the resulting tree detection (but not statistically significant).
+Shaded regions indicate the height distribution of reference merchantable trees (DBH >= `r ostory_dbh` cm), spanning the 5th–25th, 25th–50th, 50th–75th, and 75th–maximum percentiles, with progressively darker shading indicating heights increasingly characteristic of merchantable trees. There is some evidence that the higher the flight altitude, the less impactful speed is on the resulting tree detection.
 
 now the conditional influence of flight altitude at different speeds. in these detection probability curves higher lines mean better detection and steeper lines mean higher sensitivity to tree height
 
@@ -3757,13 +3819,37 @@ ggplot2::ggplot(
     , color = as.factor(flight_altitude_m)
   )
 ) +
+  ggplot2::geom_rect(
+    data = ht_brk_temp
+    , mapping = ggplot2::aes(
+      xmin = from_ht
+      , xmax = to_ht
+      , ymin = -Inf
+      , ymax = Inf
+      , alpha = alph
+    )
+    , fill = "gray77"
+    , inherit.aes = FALSE
+    , show.legend = F
+  ) +
+  ggplot2::annotate(
+    "text"
+    , x = min(ht_brk_temp$from_ht)*1.02
+    , y = -Inf
+    , label = "Merchantable →"
+    , hjust = 0
+    , vjust = -0.4
+    , size = 2.8
+    , color = "grey30"
+  ) + 
+  
   ggplot2::geom_ribbon(
     mapping = ggplot2::aes(
       ymin = asymp.LCL
       , ymax = asymp.UCL
       , fill = as.factor(flight_altitude_m)
     )
-    , alpha = 0.05, color = NA
+    , alpha = 0.00, color = NA
   ) +
   ggplot2::geom_line(lwd = 1.05, alpha = 0.85) +
   ggplot2::facet_grid(
@@ -3783,8 +3869,8 @@ ggplot2::ggplot(
     , breaks = scales::breaks_extended(n=8)
   ) +
   ggplot2::labs(
-    color = "altitude (m)", fill = "altitude (m)"
-    , x = "tree height (m)", y = "individual tree detection probability"
+    color = "Altitude (m)", fill = "Altitude (m)"
+    , x = "Tree height (m)", y = "Individual tree detection probability"
     # , title = "detection probability curves"
     # , subtitle = "conditional effect of flight altitude"
     # , caption = "higher lines = better detection. steeper lines = higher sensitivity to tree height"
@@ -3796,6 +3882,8 @@ ggplot2::ggplot(
     , strip.text.y = ggplot2::element_text(size = 10, color = "black", face = "bold")
     , plot.title = ggplot2::element_text(size = 10)
     , plot.subtitle = ggplot2::element_text(size = 10)
+    , panel.grid.major.x = ggplot2::element_blank()
+    , panel.grid.minor.x = ggplot2::element_blank()
   ) +
   ggplot2::guides(
     color = ggplot2::guide_legend(override.aes = list(shape = 15, lwd = 8, fill = NA))
@@ -3807,68 +3895,139 @@ ggplot2::ggplot(
 ggplot2::ggsave("../data/pr_detect_by_alt.jpg", height = 7.2, width = 9)
 ```
 
-The wide confidence bounds with all lines contained within the overlapping bounds indicate that at all flight speeds, the flight altitude does not impact tree detection. There is some evidence that the higher the flight speed, the less impactful altitude is on the resulting tree detection (but not statistically significant).
+Shaded regions indicate the height distribution of reference merchantable trees (DBH >= `r ostory_dbh` cm), spanning the 5th–25th, 25th–50th, 50th–75th, and 75th–maximum percentiles, with progressively darker shading indicating heights increasingly characteristic of merchantable trees. There is some evidence that the higher the flight speed, the less impactful altitude is on the resulting tree detection.
 
 let's do some contrasts of the probability of detection while holding the tree height constant at the median (`r scales::comma(median(tree_detect_df$ref_tree_height_m),accuracy=0.1)` m) to test an altitude level against every other altitude and each speed against every other speed.
 
 ```{r}
-em_temp <- 
-  emmeans::emmeans(
-    mod_glm_temp
-    , ~ flight_altitude_m + flight_meters_per_second
-    , at = list(
-      ref_tree_height_m = median(tree_detect_df$ref_tree_height_m)
-      , flight_altitude_m = 
-        unique(tree_detect_df$flight_altitude_m)
-        # seq(
-        #   floor( min(tree_detect_df$flight_altitude_m) )
-        #   , floor( max(tree_detect_df$flight_altitude_m) )
-        #   , by = round(100/3.281)
-        # )
-      , flight_meters_per_second = 
-        unique(tree_detect_df$flight_meters_per_second)
-        # seq(
-        #   floor( min(tree_detect_df$flight_meters_per_second) )
-        #   , floor( max(tree_detect_df$flight_meters_per_second) )
-        #   , by = round(5/2.237)
-        # )
-    )
-    , type = "response" # probabilities
-  )
-```
+# we'll make a function to get the constrast data so it's easy to test at different tree heights
+get_contrast_df_temp <- function(ht_m) {
+  if(length(ht_m)>1){stop("only one height accepted")}
+  # emmeans::emmeans
+  em_temp <- 
+    emmeans::emmeans(
+      mod_glm_temp
+      , ~ flight_altitude_m + flight_meters_per_second
+      , at = list(
+        ref_tree_height_m = as.numeric(ht_m)
+          # validation_trees_merch_summ$tree_height_m_median
+          # median(tree_detect_df$ref_tree_height_m)
+        , flight_altitude_m = 
+          unique(tree_detect_df$flight_altitude_m)
+          # seq(
+          #   floor( min(tree_detect_df$flight_altitude_m) )
+          #   , floor( max(tree_detect_df$flight_altitude_m) )
+          #   , by = round(100/3.281)
+          # )
+        , flight_meters_per_second = 
+          unique(tree_detect_df$flight_meters_per_second)
+          # seq(
+          #   floor( min(tree_detect_df$flight_meters_per_second) )
+          #   , floor( max(tree_detect_df$flight_meters_per_second) )
+          #   , by = round(5/2.237)
+          # )
+      )
+      , type = "response" # probabilities
+    )  
+  # emmeans::contrast
+  contrast_temp <- em_temp %>% 
+    emmeans::contrast(method = "pairwise", simple = "each", combine = TRUE)
+  # df and clean
+  df_temp <- contrast_temp %>% dplyr::as_tibble()
+  
+  altitude_contrast <- 
+    df_temp %>%
+    dplyr::filter(flight_meters_per_second!=".",!is.na(flight_meters_per_second)) %>% 
+    dplyr::select(flight_meters_per_second, contrast,odds.ratio,SE,z.ratio,p.value) %>% 
+    dplyr::arrange(as.numeric(as.character(flight_meters_per_second))) %>% 
+    dplyr::mutate(
+      contrast = contrast %>% 
+        # clean agl
+        stringr::str_replace("flight_altitude_m", "xxx") %>% 
+        stringr::str_remove_all("flight_altitude_m") %>% 
+        stringr::str_replace("xxx", "altitude (m): ") %>% 
+        # clean mph
+        stringr::str_replace("flight_meters_per_second", "xxx") %>% 
+        stringr::str_remove_all("flight_meters_per_second") %>% 
+        stringr::str_replace("xxx", "speed (m sec<sup>-1</sup>): ")
+        # rest
+      , dplyr::across(
+        c(odds.ratio,SE,z.ratio,p.value)
+        , ~scales::comma(.x, accuracy = 0.001)
+      )
+      , ref_tree_height_m = as.numeric(ht_m)
+    ) %>% 
+    dplyr::relocate(ref_tree_height_m)
+  
+  speed_contrast <- 
+    df_temp %>%
+    dplyr::filter(flight_altitude_m!=".",!is.na(flight_altitude_m)) %>% 
+    dplyr::select(flight_altitude_m, contrast,odds.ratio,SE,z.ratio,p.value) %>% 
+    dplyr::arrange(as.numeric(as.character(flight_altitude_m))) %>% 
+    dplyr::mutate(
+      contrast = contrast %>% 
+        # clean agl
+        stringr::str_replace("flight_altitude_m", "xxx") %>% 
+        stringr::str_remove_all("flight_altitude_m") %>% 
+        stringr::str_replace("xxx", "altitude (m): ") %>% 
+        # clean mph
+        stringr::str_replace("flight_meters_per_second", "xxx") %>% 
+        stringr::str_remove_all("flight_meters_per_second") %>% 
+        stringr::str_replace("xxx", "speed (m sec<sup>-1</sup>): ")
+        # rest
+      , dplyr::across(
+        c(odds.ratio,SE,z.ratio,p.value)
+        , ~scales::comma(.x, accuracy = 0.001)
+      )
+      , ref_tree_height_m = as.numeric(ht_m)
+    ) %>% 
+    dplyr::relocate(ref_tree_height_m)
+  
+  return(list(
+    altitude_contrast = altitude_contrast
+    , speed_contrast = speed_contrast
+  ))
+    
+}
 
-contrast of altitude levels at different flight speeds (see the table footnote for interpretation) for the median (`r scales::comma(median(tree_detect_df$ref_tree_height_m),accuracy=0.1)` m) tree
+# do it
+contrast_df_temp <- 
+  validation_trees_merch_summ$tree_height_m_median %>% 
+  as.numeric() %>% 
+  purrr::map(get_contrast_df_temp) %>% 
+  setNames(validation_trees_merch_summ$is_merchantable_desc)
+  
+# contrast_df_temp
 
-```{r}
-# em_temp
-# pairwise test for non-zero differences
-# simple = "each" tests altitudes within each speed and vice versa
-em_temp %>% 
-  emmeans::contrast(method = "pairwise", simple = "each", combine = TRUE) %>% 
-  dplyr::as_tibble() %>%
-  dplyr::filter(flight_meters_per_second!=".",!is.na(flight_meters_per_second)) %>% 
-  dplyr::select(flight_meters_per_second, contrast,odds.ratio,SE,z.ratio,p.value) %>% 
-  dplyr::arrange(as.numeric(as.character(flight_meters_per_second))) %>% 
-  dplyr::mutate(
-    contrast = contrast %>% 
-      # clean agl
-      stringr::str_replace("flight_altitude_m", "xxx") %>% 
-      stringr::str_remove_all("flight_altitude_m") %>% 
-      stringr::str_replace("xxx", "altitude (m): ") %>% 
-      # clean mph
-      stringr::str_replace("flight_meters_per_second", "xxx") %>% 
-      stringr::str_remove_all("flight_meters_per_second") %>% 
-      stringr::str_replace("xxx", "speed (m sec<sup>-1</sup>): ")
-      # rest
-    , dplyr::across(
-      c(odds.ratio,SE,z.ratio,p.value)
-      , ~scales::comma(.x, accuracy = 0.001)
-    )
-  ) %>% 
+kbl_contrast_fn_temp <- function(merchantable = T, speed = T) {
+  if(merchantable){
+    nm <- "Merchantable"
+    df_list <- contrast_df_temp %>% purrr::pluck(nm)
+  }else{
+    nm <- "Sub-Merchantable"
+   df_list <- contrast_df_temp %>% purrr::pluck(nm) 
+  }
+  
+  if(speed){
+    df <- df_list %>% purrr::pluck("speed_contrast")
+    h <- "altitude (m)"
+  }else{
+    df <- df_list %>% purrr::pluck("altitude_contrast") 
+    h <- "speed (m sec<sup>-1</sup>)"
+  }
+  
+  df %>% 
+  dplyr::select(-ref_tree_height_m ) %>% 
   kableExtra::kbl(
-    caption = "pairwise tests for non-zero differences (at median tree height)"
+    caption = paste0(
+      "pairwise tests for non-zero differences in tree detection<br />for "
+      , nm
+      , " trees with a median tree height of "
+      , scales::comma(df$ref_tree_height_m[1],accuracy=.1)
+      , " m"
+    )
     , col.names = c(
-      "speed (m sec<sup>-1</sup>)", "contrast"
+      h, "contrast"
       # , "speed (m sec<sup>-1</sup>)", "altitude (m)"
       , "odds.ratio", "SE", "z.ratio", "p.value"  
     )
@@ -3876,8 +4035,8 @@ em_temp %>%
     , escape = F
   ) %>%
   kableExtra::kable_styling() %>% 
-  kableExtra::column_spec(c(2), border_right = TRUE, include_thead = TRUE) %>% 
-  kableExtra::collapse_rows(columns = c(1), valign = "top") %>% 
+  kableExtra::column_spec(c(2), border_right = TRUE, include_thead = TRUE) %>%
+  kableExtra::collapse_rows(columns = c(1), valign = "top") %>%
   kableExtra::footnote(
     general_title = "interpretation:"
     , general = c(
@@ -3890,68 +4049,47 @@ em_temp %>%
     , footnote_as_chunk = FALSE
     , escape = F
   )
+  
+  # return(df)
+  
+}
+# kbl_contrast_fn_temp()
+
 ```
 
-contrast of speed levels at different flight altitudes (see the table footnote for interpretation) for the median (`r scales::comma(median(tree_detect_df$ref_tree_height_m),accuracy=0.1)` m) tree
+#### Pairwise Contrasts: Merchantable Trees
+
+contrast of altitude levels at different flight speeds (see the table footnote for interpretation) for the median *Merchantable* tree
 
 ```{r}
-# em_temp
-# pairwise test for non-zero differences
-# simple = "each" tests altitudes within each speed and vice versa
-em_temp %>% 
-  emmeans::contrast(method = "pairwise", simple = "each", combine = TRUE) %>% 
-  dplyr::as_tibble() %>%
-  dplyr::filter(flight_altitude_m!=".",!is.na(flight_altitude_m)) %>% 
-  dplyr::select(flight_altitude_m, contrast,odds.ratio,SE,z.ratio,p.value) %>% 
-  dplyr::arrange(as.numeric(as.character(flight_altitude_m))) %>% 
-  dplyr::mutate(
-    contrast = contrast %>% 
-      # clean agl
-      stringr::str_replace("flight_altitude_m", "xxx") %>% 
-      stringr::str_remove_all("flight_altitude_m") %>% 
-      stringr::str_replace("xxx", "altitude (m): ") %>% 
-      # clean mph
-      stringr::str_replace("flight_meters_per_second", "xxx") %>% 
-      stringr::str_remove_all("flight_meters_per_second") %>% 
-      stringr::str_replace("xxx", "speed (m sec<sup>-1</sup>): ")
-      # rest
-    , dplyr::across(
-      c(odds.ratio,SE,z.ratio,p.value)
-      , ~scales::comma(.x, accuracy = 0.001)
-    )
-  ) %>% 
-  kableExtra::kbl(
-    caption = "pairwise tests for non-zero differences (at median tree height)"
-    , col.names = c(
-      "altitude (m)", "contrast"
-      # , "speed (m sec<sup>-1</sup>)", "altitude (m)"
-      , "odds.ratio", "SE", "z.ratio", "p.value"  
-    )
-    , digits = 3
-    , escape = F
-  ) %>%
-  kableExtra::kable_styling() %>% 
-  kableExtra::column_spec(c(2), border_right = TRUE, include_thead = TRUE) %>% 
-  kableExtra::collapse_rows(columns = c(1), valign = "top") %>% 
-  kableExtra::footnote(
-    general_title = "interpretation:"
-    , general = c(
-      "`odds.ratio`: <br> values near 1 mean levels perform similarly <br> >1 means the first level is better <br> <1 means the second is better at tree detection"
-      , "`SE`: measures the precision of the estimate (smaller values indicate higher precision)"
-      # , "z.ratio: The test statistic; indicates how many standard deviations the result is from the null (0)."
-      , "`z.ratio`: >0 means the first level detection is higher, <0 means the second level detection is higher"
-      , "`p.value`: probability of observing this result by chance; values < 0.05 are considered significant"
-    )
-    , footnote_as_chunk = FALSE
-    , escape = F
-  )
+kbl_contrast_fn_temp(merchantable = T, speed = T)
 ```
 
-plot the probability of detection for the median (`r scales::comma(median(tree_detect_df$ref_tree_height_m),accuracy=0.1)` m) tree for all settings with 95% confidence intervals. if the error bars do not overlap, the difference is likely non-zero and vice-versa
-
-the influence of speed at different altitudes
+contrast of speed levels at different flight altitudes (see the table footnote for interpretation) for the median *Merchantable* tree
 
 ```{r}
+kbl_contrast_fn_temp(merchantable = T, speed = F)
+```
+
+#### Pairwise Contrasts: Sub-Merchantable Trees
+
+contrast of altitude levels at different flight speeds (see the table footnote for interpretation) for the median *Sub-Merchantable* tree
+
+```{r}
+kbl_contrast_fn_temp(merchantable = F, speed = T)
+```
+
+contrast of speed levels at different flight altitudes (see the table footnote for interpretation) for the median *Sub-Merchantable* tree
+
+```{r}
+kbl_contrast_fn_temp(merchantable = F, speed = F)
+```
+
+
+```{r, include=F, eval=F}
+# plot the probability of detection for the median (`r scales::comma(median(tree_detect_df$ref_tree_height_m),accuracy=0.1)` m) tree for all settings with 95% confidence intervals. if the error bars do not overlap, the difference is likely non-zero and vice-versa
+
+# the influence of speed at different altitudes
 em_temp %>% 
   as.data.frame() %>% 
   ggplot2::ggplot(
@@ -4000,9 +4138,10 @@ em_temp %>%
 
 ```
 
-the influence of altitude at different speeds
 
-```{r}
+
+```{r, include=F, eval=F}
+# the influence of altitude at different speeds
 em_temp %>% 
   as.data.frame() %>% 
   ggplot2::ggplot(
@@ -4047,10 +4186,10 @@ em_temp %>%
     , fill = "none"
   )
 
-
+# yeah, no difference in the detection accuracy across the flight settings tested for this forest stand
 ```
 
-yeah, no difference in the detection accuracy across the flight settings tested for this forest stand
+
 
 ```{r, warning=FALSE, message=FALSE, echo=FALSE, include=FALSE}
 remove(list = ls()[grep("_temp",ls())])
