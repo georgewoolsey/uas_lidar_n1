@@ -948,7 +948,7 @@ interesting
 
 let's zoom in on an smaller area (0.20 ha) to better visualize the instance matching results
 
-```{r,eval=F, fig.height = 10.2, fig.width = 9.5}
+```{r,eval=T, fig.height = 10.2, fig.width = 9.5}
 # re-read rgb
 rgb_rast_temp <- terra::rast(rgb_rast_fnm) %>% 
   # keep only rgb bands
@@ -1605,7 +1605,7 @@ the slight variations in the CHM raster cell heights in combination with slight 
 
 lastly, let's look at this same area on the RGB orthomosaic
 
-```{r,eval=F, fig.height=10.2, fig.width=10}
+```{r,eval=T, fig.height=10.2, fig.width=10}
 rgb_rast_temp <- terra::rast(rgb_rast_fnm)
 # crop
 rgb_rast_temp <- 
@@ -1685,7 +1685,7 @@ ggplot2::ggplot() +
   )
 ```
 
-```{r,eval=F, include = F}
+```{r,eval=T, include = F}
 ggplot2::ggsave(filename = "../data/rgb_pred_zoom.jpg", width = 10, height = 10.2)
 ```
 
